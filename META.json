@@ -1,20 +1,20 @@
 {
-   "name": "pg_mi",
+   "name": "pg_mind",
    "abstract": "AI functions for SQL, using local or hosted LLMs",
    "description": "Classify, filter, extract, translate, redact, summarise and embed data with Ollama, llamafile, OpenAI, Claude, Gemini or any OpenAI-compatible server.",
    "version": "1.0.0",
-   "maintainer": "pg_mi contributors",
+   "maintainer": "pg_mind contributors",
    "license": "postgresql",
    "provides": {
-      "pg_mi": {
+      "pg_mind": {
          "abstract": "AI functions for SQL",
-         "file": "sql/pg_mi--1.0.0.sql",
+         "file": "sql/pg_mind--1.0.0.sql",
          "docfile": "docs/MANUAL.md",
          "version": "1.0.0"
       }
    },
    "prereqs": { "runtime": { "requires": { "PostgreSQL": "14.0.0" } } },
-   "generated_by": "pg_mi contributors",
+   "generated_by": "pg_mind contributors",
    "meta-spec": { "version": "1.0.0", "url": "https://pgxn.org/meta/spec.txt" },
    "tags": ["ai", "llm", "embeddings", "ollama", "openai", "claude", "gemini"]
 }

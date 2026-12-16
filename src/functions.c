@@ -4,7 +4,7 @@
  * Each function checks its arguments, runs the request inside MI_GUARD, and
  * hands the outcome to mi_return().
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <arpa/inet.h>
 #include <ctype.h>

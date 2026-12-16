@@ -1,10 +1,10 @@
 /*
- * pg_mi.h - shared declarations for the pg_mi extension
+ * pg_mind.h - shared declarations for the pg_mind extension
  *
- * Copyright (c) 2026, pg_mi contributors. PostgreSQL License, see LICENSE.
+ * Copyright (c) 2026, pg_mind contributors. PostgreSQL License, see LICENSE.
  */
-#ifndef PG_MI_H
-#define PG_MI_H
+#ifndef PG_MIND_H
+#define PG_MIND_H
 
 #include "postgres.h"
 
@@ -18,7 +18,7 @@
 #include "varatt.h"
 #endif
 
-#define PG_MI_VERSION "1.0.0"
+#define PG_MIND_VERSION "1.0.0"
 
 /* ---- SQLSTATEs. All but MI001 are row-level and can be turned into NULL. */
 #define ERRCODE_MI_CONFIG     MAKE_SQLSTATE('M', 'I', '0', '0', '1')
@@ -264,4 +264,4 @@ extern int64 mi_estimate_tokens(const char *text);
 	" task. Output only the result. If the data does not contain the answer," \
 	" say so." MI_DATA_RULE
 
-#endif							/* PG_MI_H */
+#endif							/* PG_MIND_H */

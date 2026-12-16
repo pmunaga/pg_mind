@@ -1,5 +1,5 @@
-/* pg_mi 1.0.0 */
-\echo Use "CREATE EXTENSION pg_mi" to load this file. \quit
+/* pg_mind 1.0.0 */
+\echo Use "CREATE EXTENSION pg_mind" to load this file. \quit
 
 /*
  * All functions that call a provider are VOLATILE (a model may answer
@@ -238,7 +238,7 @@ BEGIN
         FROM pg_depend d JOIN pg_extension e ON d.refobjid = e.oid
         JOIN pg_proc p ON p.oid = d.objid
         WHERE d.classid = 'pg_proc'::regclass AND d.deptype = 'e'
-          AND d.refclassid = 'pg_extension'::regclass AND e.extname = 'pg_mi'
+          AND d.refclassid = 'pg_extension'::regclass AND e.extname = 'pg_mind'
           AND p.proname NOT IN ('mi_grant_usage', 'mi_revoke_usage', 'mi_set_usage')
     LOOP
         IF allow THEN
@@ -262,7 +262,7 @@ BEGIN
         SELECT d.objid::regprocedure
         FROM pg_depend d JOIN pg_extension e ON d.refobjid = e.oid
         WHERE d.classid = 'pg_proc'::regclass AND d.deptype = 'e'
-          AND d.refclassid = 'pg_extension'::regclass AND e.extname = 'pg_mi'
+          AND d.refclassid = 'pg_extension'::regclass AND e.extname = 'pg_mind'
     LOOP
         EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', f);
     END LOOP;

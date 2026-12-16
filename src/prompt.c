@@ -1,7 +1,7 @@
 /*
  * prompt.c - prompt objects: {"template": "... {0} ...", "args": [...]}
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include "catalog/pg_type.h"
 #include "funcapi.h"

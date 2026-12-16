@@ -3,7 +3,7 @@
  *
  * Rows are collected, packed into chunks, and reduced in passes (plan.md, D6).
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include "mb/pg_wchar.h"
 #include "miscadmin.h"

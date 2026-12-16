@@ -1,4 +1,4 @@
-# pg_mi user manual
+# pg_mind user manual
 
 - [Concepts](#concepts)
 - [Providers](#providers)
@@ -111,10 +111,10 @@ The settings exist only once the library is loaded, which happens on the first c
 a function in a session. To have them from the start, add this to `postgresql.conf`:
 
 ```ini
-session_preload_libraries = 'pg_mi'
+session_preload_libraries = 'pg_mind'
 ```
 
-or run `LOAD 'pg_mi';` as a superuser.
+or run `LOAD 'pg_mind';` as a superuser.
 
 **Any user** can change these for their own session:
 
@@ -493,7 +493,7 @@ The database server never downloads URLs. Only images (OpenAI style, Claude) and
 
 | Symptom | Cause and remedy |
 |---|---|
-| `unrecognized configuration parameter "mi.…"` | The library is not loaded yet. Run `LOAD 'pg_mi'`, or set `session_preload_libraries` |
+| `unrecognized configuration parameter "mi.…"` | The library is not loaded yet. Run `LOAD 'pg_mind'`, or set `session_preload_libraries` |
 | `permission denied for function mi_…` | A superuser runs `SELECT mi_grant_usage('role')` |
 | `no API key is configured` | Set the key and reload. The server sees its own environment, not your shell's |
 | Every result is `NULL` | Read the warnings, or `SET mi.on_error = 'error'` |
@@ -507,5 +507,5 @@ The database server never downloads URLs. Only images (OpenAI style, Claude) and
 
 ## Upgrade and removal
 
-After installing a new version, run `ALTER EXTENSION pg_mi UPDATE;` in each database.
-`DROP EXTENSION pg_mi;` removes it. Also take `pg_mi` out of `session_preload_libraries`.
+After installing a new version, run `ALTER EXTENSION pg_mind UPDATE;` in each database.
+`DROP EXTENSION pg_mind;` removes it. Also take `pg_mind` out of `session_preload_libraries`.

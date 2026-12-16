@@ -4,7 +4,7 @@
  * Every model has its own tokenizer, so no single exact answer exists. The
  * rules below land within roughly 20 % of common tokenizers for prose.
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <ctype.h>
 

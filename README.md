@@ -1,7 +1,9 @@
-# pg_mi: AI functions for PostgreSQL
+# pg_mind: AI functions for PostgreSQL
+
+**Give your Postgres a mind: AI in plain SQL, with local or cloud models.**
 
 Classify, filter, extract, translate, redact, summarise and embed data with an LLM,
-in plain SQL. `pg_mi` is an independent, open-source C extension. You choose the model: a
+in plain SQL. `pg_mind` is an independent, open-source C extension. You choose the model: a
 local one, or a hosted one.
 
 ```sql
@@ -21,6 +23,8 @@ AND    mi_filter('The customer sounds angry: ' || body);
 | vLLM, LM Studio, llama.cpp, OpenRouter, Mistral, Groq, Azure OpenAI and others that speak the OpenAI protocol | `openai_compatible` | either |
 
 ## Functions
+
+The prefix `mi_` is short for *mind*.
 
 | Function | Does |
 |---|---|
@@ -62,7 +66,7 @@ sudo make install
 With Homebrew, leave out `sudo`. Then, as a superuser in your database:
 
 ```sql
-CREATE EXTENSION pg_mi;
+CREATE EXTENSION pg_mind;
 ```
 
 ## Quick start
@@ -91,7 +95,7 @@ environment variable.
 
 ```ini
 # postgresql.conf
-session_preload_libraries = 'pg_mi'
+session_preload_libraries = 'pg_mind'
 mi.openai_api_key = 'sk-...'
 ```
 
@@ -125,7 +129,7 @@ line out unless yours differs. Model names are examples; vendors retire models o
 `--` comments:
 
 ```ini
-session_preload_libraries = 'pg_mi'
+session_preload_libraries = 'pg_mind'
 mi.provider = 'ollama'
 mi.model = 'llama3.2'
 ```
@@ -137,7 +141,7 @@ mi.model = 'llama3.2'
 ### Ollama (local, no key)
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'ollama';
 SET mi.ollama_base_url = 'http://localhost:11434';
 SET mi.model = 'llama3.2';
@@ -147,7 +151,7 @@ SET mi.embedding_model = 'nomic-embed-text';
 ### llamafile (local, no key)
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'llamafile';
 SET mi.llamafile_base_url = 'http://localhost:8080/v1';
 SET mi.temperature = 0;   -- optional: steadier answers
@@ -159,7 +163,7 @@ It uses whichever model the llamafile contains. Embeddings need a llamafile star
 ### OpenAI
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'openai';
 SET mi.openai_base_url = 'https://api.openai.com/v1';
 SET mi.openai_api_key = 'YOUR_OPENAI_KEY';   -- or the server's OPENAI_API_KEY
@@ -171,7 +175,7 @@ SET mi.transcription_model = 'whisper-1';
 ### Claude (Anthropic)
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'anthropic';
 SET mi.anthropic_base_url = 'https://api.anthropic.com';
 SET mi.anthropic_api_key = 'YOUR_ANTHROPIC_KEY';   -- or the server's ANTHROPIC_API_KEY
@@ -183,7 +187,7 @@ SET mi.embedding_model = 'ollama::nomic-embed-text';
 ### Gemini (Google)
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'gemini';
 SET mi.gemini_base_url = 'https://generativelanguage.googleapis.com/v1beta';
 SET mi.gemini_api_key = 'YOUR_GEMINI_KEY';   -- or the server's GEMINI_API_KEY
@@ -194,7 +198,7 @@ SET mi.embedding_model = 'gemini-embedding-001';
 ### Any other server that speaks the OpenAI protocol
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'openai_compatible';
 SET mi.openai_compatible_base_url = 'http://localhost:8000/v1';   -- see the table
 SET mi.openai_compatible_api_key = 'YOUR_KEY';                    -- leave out if it needs none
@@ -220,7 +224,7 @@ Start it with `python3 tests/mock_llm.py --port 8099`. It pretends to be Ollama,
 different port:
 
 ```sql
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.provider = 'ollama';
 SET mi.ollama_base_url = 'http://127.0.0.1:8099';
 ```
@@ -282,7 +286,7 @@ This script asks easy questions and checks the answers. Choose the provider with
 makes about ten small, billed requests.
 
 ```bash
-PGOPTIONS="-c session_preload_libraries=pg_mi -c mi.provider=ollama" psql -d mydb -f tests/live_smoke.sql
+PGOPTIONS="-c session_preload_libraries=pg_mind -c mi.provider=ollama" psql -d mydb -f tests/live_smoke.sql
 ```
 
 ## How the project is organised
@@ -313,4 +317,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities as describ
 [SECURITY.md](SECURITY.md). Released under the [PostgreSQL License](LICENSE).
 
 Product and company names are trademarks of their owners and are used only to say what
-`pg_mi` works with. This project is not affiliated with or endorsed by any of them.
+`pg_mind` works with. This project is not affiliated with or endorsed by any of them.

@@ -1,7 +1,7 @@
 /*
  * media.c - mi_transcribe and mi_parse_document
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <math.h>
 

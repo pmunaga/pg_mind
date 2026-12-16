@@ -2,7 +2,7 @@
  * provider.c - chat and embedding requests for each provider
  * The wire formats are listed in specs/001-mi-functions/contracts/providers.md.
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <math.h>
 

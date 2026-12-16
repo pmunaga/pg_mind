@@ -3,7 +3,7 @@
 \set ON_ERROR_STOP on
 \pset tuples_only on
 \pset format unaligned
-LOAD 'pg_mi';
+LOAD 'pg_mind';
 SET mi.on_error = 'error';
 SELECT 'provider ' || current_setting('mi.provider') || ', model ' || coalesce(nullif(current_setting('mi.model'), ''), '(default)');
 SELECT CASE WHEN mi_complete('', 'What is the capital of France? Answer with one word.') ILIKE '%paris%' THEN 'ok' ELSE 'CHECK' END || ' mi_complete';

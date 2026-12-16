@@ -5,7 +5,7 @@
  * PGC_SUSET. Otherwise a user could point a base URL at their own server and
  * receive the administrator's API key (plan.md, D3).
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include "utils/memutils.h"
 

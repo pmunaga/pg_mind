@@ -3,7 +3,7 @@
 \pset format unaligned
 \pset tuples_only on
 SET search_path = public, t;
-SELECT t.is('FR-302 nothing is executable by PUBLIC', (SELECT count(*) FROM pg_proc p JOIN pg_depend d ON d.objid = p.oid AND d.classid = 'pg_proc'::regclass AND d.deptype = 'e' JOIN pg_extension e ON e.oid = d.refobjid AND e.extname = 'pg_mi' WHERE has_function_privilege('public', p.oid, 'EXECUTE')), 0::bigint);
+SELECT t.is('FR-302 nothing is executable by PUBLIC', (SELECT count(*) FROM pg_proc p JOIN pg_depend d ON d.objid = p.oid AND d.classid = 'pg_proc'::regclass AND d.deptype = 'e' JOIN pg_extension e ON e.oid = d.refobjid AND e.extname = 'pg_mind' WHERE has_function_privilege('public', p.oid, 'EXECUTE')), 0::bigint);
 CREATE ROLE mi_tester;
 GRANT USAGE ON SCHEMA t TO mi_tester;
 SET ROLE mi_tester;
@@ -34,10 +34,10 @@ SELECT t.is('FR-302 revoked', has_function_privilege('mi_tester', 'mi_complete(t
 DROP OWNED BY mi_tester;
 DROP ROLE mi_tester;
 -- the extension works from another schema, and can be dropped
-DROP EXTENSION pg_mi;
+DROP EXTENSION pg_mind;
 CREATE SCHEMA ai;
-CREATE EXTENSION pg_mi SCHEMA ai;
+CREATE EXTENSION pg_mind SCHEMA ai;
 SELECT t.is('FR-302 other schema', ai.mi_classify('a', ARRAY['a', 'b']) ->> 'labels', '["a"]');
 SELECT ai.mi_grant_usage('pg_monitor');
 SELECT ai.mi_revoke_usage('pg_monitor');
-DROP EXTENSION pg_mi;
+DROP EXTENSION pg_mind;

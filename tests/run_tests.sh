@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PG_CONFIG=${PG_CONFIG:-pg_config}
 BIN=$("$PG_CONFIG" --bindir)
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/pg_mi.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/pg_mind.XXXXXX")
 MOCK_PID=
 
 cleanup() {
@@ -52,7 +52,7 @@ listen_addresses = '127.0.0.1'
 port = $PORT
 unix_socket_directories = ''
 fsync = off
-session_preload_libraries = 'pg_mi'
+session_preload_libraries = 'pg_mind'
 mi.openai_base_url = '$MOCK/v1'
 mi.openai_api_key = 'sk-test-openai-1234'
 mi.anthropic_base_url = '$MOCK'

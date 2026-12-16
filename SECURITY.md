@@ -1,7 +1,7 @@
 # Security policy
 
 Please do not open a public issue for a vulnerability. Use **Security → Report a
-vulnerability** on GitHub. Include the PostgreSQL version, the version of `pg_mi`, and steps to
+vulnerability** on GitHub. Include the PostgreSQL version, the version of `pg_mind`, and steps to
 reproduce the problem. Never include real API keys.
 
 The latest release receives security fixes.

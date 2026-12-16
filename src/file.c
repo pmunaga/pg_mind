@@ -4,7 +4,7 @@
  * A stage "@docs" is the directory <mi.stage_dir>/docs. Users can build mi_file
  * values by hand, so paths are checked when a file is read, not only here.
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <sys/stat.h>
 #include <unistd.h>

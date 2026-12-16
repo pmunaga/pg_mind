@@ -2,7 +2,7 @@
 \set VERBOSITY terse
 \pset format unaligned
 \pset tuples_only on
-CREATE EXTENSION pg_mi;
+CREATE EXTENSION pg_mind;
 CREATE SCHEMA t;
 -- is: equality, treating NULLs as equal
 CREATE FUNCTION t.is(name text, got anyelement, want anyelement) RETURNS text LANGUAGE sql AS $$
@@ -32,4 +32,4 @@ CREATE FUNCTION t.count() RETURNS bigint LANGUAGE sql VOLATILE AS $$
 CREATE FUNCTION t.last() RETURNS jsonb LANGUAGE sql VOLATILE AS $$
     SELECT r FROM t.requests() WITH ORDINALITY q(r, n) ORDER BY n DESC LIMIT 1 $$;
 SELECT t.is('version', mi_version(), '1.0.0');
-SELECT t.is('version matches the control file', mi_version(), (SELECT extversion FROM pg_extension WHERE extname = 'pg_mi'));
+SELECT t.is('version matches the control file', mi_version(), (SELECT extversion FROM pg_extension WHERE extname = 'pg_mind'));

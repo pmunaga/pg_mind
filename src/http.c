@@ -4,7 +4,7 @@
  * No PostgreSQL function that can throw is called while libcurl is on the
  * stack (plan.md, D2).
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <curl/curl.h>
 
@@ -268,7 +268,7 @@ mi_http_post(MiProvider provider, const char *path, const char *body, List *form
 		curl_easy_setopt(curl, CURLOPT_PROTOCOLS,
 						 (long) (CURLPROTO_HTTP | CURLPROTO_HTTPS));
 #endif
-		curl_easy_setopt(curl, CURLOPT_USERAGENT, "pg_mi/" PG_MI_VERSION);
+		curl_easy_setopt(curl, CURLOPT_USERAGENT, "pg_mind/" PG_MIND_VERSION);
 		curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, (long) mi_timeout_ms);
 		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS,
 						 (long) mi_connect_timeout_ms);

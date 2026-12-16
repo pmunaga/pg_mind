@@ -1,7 +1,7 @@
 /*
  * util.c - module start-up, error boundary and argument helpers
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include "catalog/pg_type.h"
 #include "utils/array.h"
@@ -21,7 +21,7 @@ PG_FUNCTION_INFO_V1(mi_version);
 Datum
 mi_version(PG_FUNCTION_ARGS)
 {
-	PG_RETURN_TEXT_P(cstring_to_text(PG_MI_VERSION));
+	PG_RETURN_TEXT_P(cstring_to_text(PG_MIND_VERSION));
 }
 
 /*

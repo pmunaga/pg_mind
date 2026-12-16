@@ -1,7 +1,7 @@
 /*
  * json.c - reading and writing JSON on top of the server's jsonb type
  */
-#include "pg_mi.h"
+#include "pg_mind.h"
 
 #include <math.h>
 

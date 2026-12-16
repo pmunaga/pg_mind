@@ -34,7 +34,7 @@ answer in a certain way.
 ## Adding a provider
 
 If it speaks the OpenAI protocol, `openai_compatible` already covers it. Otherwise extend
-`MiProvider` in `src/pg_mi.h`, the tables in `src/guc.c`, and the request and response mapping
+`MiProvider` in `src/pg_mind.h`, the tables in `src/guc.c`, and the request and response mapping
 in `src/provider.c`. Then add it to the mock, to `tests/sql/providers.sql` and to the provider
 contract.
 
