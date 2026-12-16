@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: PostgreSQL ${{ matrix.pg }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: [14, 15, 16, 17, 18]
+    env:
+      PG_CONFIG: /usr/lib/postgresql/${{ matrix.pg }}/bin/pg_config
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-${{ matrix.pg }} postgresql-server-dev-${{ matrix.pg }} libcurl4-openssl-dev
+      - name: Build without warnings
+        run: make PG_CONFIG="$PG_CONFIG" COPT=-Werror
+      - name: Install
+        run: sudo make install PG_CONFIG="$PG_CONFIG"
+      - name: Test
+        run: tests/run_tests.sh
+      - name: Check traceability
+        run: python3 scripts/check_trace.py
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install postgresql@17
+      - run: make test PG_CONFIG="$(brew --prefix postgresql@17)/bin/pg_config"

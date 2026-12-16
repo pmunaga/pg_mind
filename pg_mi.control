@@ -1,0 +1,5 @@
+comment = 'AI functions for SQL: call local or hosted LLMs from PostgreSQL'
+default_version = '1.0.0'
+module_pathname = '$libdir/pg_mi'
+relocatable = false
+superuser = true

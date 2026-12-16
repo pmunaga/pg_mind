@@ -1,0 +1,32 @@
+-- mi_summarize
+\set VERBOSITY terse
+\pset format unaligned
+\pset tuples_only on
+SET search_path = public, t;
+SELECT mi_summarize(repeat('PostgreSQL is a database. ', 10));
+MOCK: PostgreSQL is a database. PostgreSQL is a database. PostgreS
+SELECT t.mark();
+
+SELECT t.is('FR-170 110 characters are returned unchanged', mi_summarize(repeat('é', 110)), repeat('é', 110));
+ok - FR-170 110 characters are returned unchanged
+SELECT t.is('FR-170 empty', mi_summarize(''), '');
+ok - FR-170 empty
+SELECT t.is('FR-170 no request was made', t.count(), 0::bigint);
+ok - FR-170 no request was made
+SELECT t.is('FR-170 111 characters are sent', mi_summarize(rpad('<<REPLY short>>', 111, '.')), 'short');
+ok - FR-170 111 characters are sent
+SELECT t.ok('FR-170 a longer summary is not used', mi_summarize(rpad('<<REPLY ' || repeat('y', 60) || '>>', 112, '.')) = repeat('y', 60));
+ok - FR-170 a longer summary is not used
+SET mi.max_retries = 0;
+SELECT t.is('FR-170 input wins when the summary is longer', mi_summarize(rpad('<<RAW {"choices": [{"message": {"content": "' || repeat('y', 200) || '"}}]}>>', 2000, '.')), repeat('y', 200));
+ok - FR-170 input wins when the summary is longer
+SELECT t.is('FR-170 file', mi_summarize(to_file('@docs', 'invoice.txt')), 'MOCK: <document> Invoice 42 for Acme </document> Summarize this fi');
+ok - FR-170 file
+SELECT t.is('FR-300 NULL', mi_summarize(NULL::text), NULL);
+ok - FR-300 NULL
+SELECT t.is('FR-300 NULL file', mi_summarize(NULL::mi_file), NULL);
+ok - FR-300 NULL file
+SELECT t.is('FR-023 details', mi_summarize('hi', true)::jsonb, '{"value": "hi", "error": null}'::jsonb);
+ok - FR-023 details
+SELECT t.is('FR-023 details on failure', mi_summarize(rpad('<<STATUS 400>>', 120, '.'), true)::jsonb, '{"value": null, "error": "openai returned HTTP 400: mock error 400"}'::jsonb);
+ok - FR-023 details on failure
