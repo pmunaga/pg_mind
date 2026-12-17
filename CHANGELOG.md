@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## 1.1.0 – unreleased
+## 1.1.0 – 2026-12-17
 
 - **Changed:** what the chosen provider, server or model does not support now always raises
   SQLSTATE `0A000`, with a hint on what to do. Before, it usually gave `NULL` and a warning. To
