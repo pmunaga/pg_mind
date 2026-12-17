@@ -11,9 +11,11 @@
 /*
  * Resolve "provider::model", "model" or an empty name. The separator is a
  * double colon because "llama3:8b" and "openai/gpt-x" are ordinary names.
+ * The SQL function's name is for the error message; chat needs none, since
+ * every provider has it.
  */
 MiModel
-mi_resolve_model(const char *name, MiModelKind kind)
+mi_resolve_model(const char *name, MiModelKind kind, const char *function)
 {
 	static const char *const setting[] = {
 		"mi.model", "mi.embedding_model", "mi.transcription_model"
@@ -42,23 +44,30 @@ mi_resolve_model(const char *name, MiModelKind kind)
 		name = sep + 2;
 	}
 	if (mi_blank(name))
+		name = NULL;
+
+	/*
+	 * A provider without a default model of this kind has no such endpoint,
+	 * so that naming a model does not help. The exceptions are servers whose
+	 * abilities depend on what they were started with.
+	 */
+	if (mi_providers[m.provider].models[kind] == NULL &&
+		m.provider != MI_OPENAI_COMPATIBLE &&
+		(m.provider != MI_LLAMAFILE || name == NULL))
+		ereport(ERROR,
+				(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+				 errmsg("%s is not supported by provider \"%s\"",
+						function, mi_providers[m.provider].name),
+				 errhint("Set %s to another provider's model, for example \"openai::%s\".",
+						 setting[kind], mi_providers[MI_OPENAI].models[kind])));
+	if (name == NULL)
 		name = mi_providers[m.provider].models[kind];
 	if (name == NULL)
-	{
-		if (m.provider == MI_OPENAI_COMPATIBLE || m.provider == MI_LLAMAFILE)
-			ereport(ERROR,
-					(errcode(ERRCODE_MI_CONFIG),
-					 errmsg("no model is configured for provider \"%s\"",
-							mi_providers[m.provider].name),
-					 errhint("Set %s.", setting[kind])));
 		ereport(ERROR,
 				(errcode(ERRCODE_MI_CONFIG),
-				 errmsg("provider \"%s\" does not offer %s",
-						mi_providers[m.provider].name,
-						kind == MI_MODEL_EMBEDDING ? "embeddings" : "transcription"),
-				 errhint("Set %s to a model of another provider, for example \"openai::%s\".",
-						 setting[kind], mi_providers[MI_OPENAI].models[kind])));
-	}
+				 errmsg("no model is configured for provider \"%s\"",
+						mi_providers[m.provider].name),
+				 errhint("Set %s.", setting[kind])));
 	m.name = pstrdup(name);
 	return m;
 }
@@ -81,7 +90,7 @@ mi_new_request(const char *model, const char *system)
 {
 	MiRequest  *req = palloc0(sizeof(MiRequest));
 
-	req->model = mi_resolve_model(model, MI_MODEL_CHAT);
+	req->model = mi_resolve_model(model, MI_MODEL_CHAT, NULL);
 	req->system = system;
 	req->strict = true;
 	req->temperature = -1;
@@ -115,13 +124,31 @@ mi_add_file(MiRequest *req, MiFile *file)
 }
 
 static void
-unsupported_file(MiProvider p, MiFile *file)
+unsupported_file(MiProvider p, MiFile *file, MiModelKind kind)
 {
+	const char *hint;
+
+	if (file->url)
+		hint = "Load it into a bytea or a stage and use to_file().";
+	else if (kind == MI_MODEL_EMBEDDING)
+		hint = mi_file_is(file, "image/") ?
+			"Image embeddings need a suitable model of gemini or openai_compatible." :
+			"Embeddings of other files than images need a suitable gemini model.";
+	else if (mi_file_is_pdf(file))
+		hint = "PDF files work with openai, anthropic and gemini.";
+	else if (mi_file_is(file, "audio/"))
+		hint = "Audio files work with gemini, and WAV and MP3 files with suitable openai models.";
+	else if (mi_file_is(file, "video/"))
+		hint = "Video files work with gemini.";
+	else
+		hint = "Convert the file to PDF, an image or plain text.";
 	ereport(ERROR,
-			(errcode(ERRCODE_MI_FILE),
-			 errmsg("provider \"%s\" does not accept files of type %s%s",
-					mi_providers[p].name, file->content_type,
-					file->url ? " by URL" : "")));
+			(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+			 errmsg("%sfiles of type %s%s are not supported by provider \"%s\"",
+					kind == MI_MODEL_EMBEDDING ? "embeddings of " : "",
+					file->content_type, file->url ? " given by URL" : "",
+					mi_providers[p].name),
+			 errhint("%s", hint)));
 }
 
 /* "data:" URL, or the file's own URL */
@@ -163,7 +190,8 @@ openai_parts(StringInfo b, MiRequest *req)
 			mi_json_string(b, file_url(p->file));
 			appendStringInfoChar(b, '}');
 		}
-		else if (mi_file_is_pdf(p->file) && p->file->url == NULL)
+		else if (mi_file_is_pdf(p->file) && p->file->url == NULL &&
+				 req->model.provider != MI_LLAMAFILE)
 		{
 			appendStringInfoString(b, "\"type\": \"file\", \"file\": {\"filename\": ");
 			mi_json_string(b, mi_file_name(p->file));
@@ -181,7 +209,7 @@ openai_parts(StringInfo b, MiRequest *req)
 			appendStringInfoString(b, "\"}");
 		}
 		else
-			unsupported_file(req->model.provider, p->file);
+			unsupported_file(req->model.provider, p->file, MI_MODEL_CHAT);
 		appendStringInfoChar(b, '}');
 	}
 	appendStringInfoChar(b, ']');
@@ -210,7 +238,7 @@ anthropic_parts(StringInfo b, MiRequest *req)
 			bool		image = mi_file_is(p->file, "image/");
 
 			if (!image && !mi_file_is_pdf(p->file))
-				unsupported_file(MI_ANTHROPIC, p->file);
+				unsupported_file(MI_ANTHROPIC, p->file, MI_MODEL_CHAT);
 			appendStringInfo(b, "\"type\": \"%s\", \"source\": {",
 							 image ? "image" : "document");
 			if (p->file->url)
@@ -234,7 +262,7 @@ anthropic_parts(StringInfo b, MiRequest *req)
 }
 
 static void
-gemini_part(StringInfo b, const char *text, MiFile *file)
+gemini_part(StringInfo b, const char *text, MiFile *file, MiModelKind kind)
 {
 	if (text)
 	{
@@ -246,7 +274,7 @@ gemini_part(StringInfo b, const char *text, MiFile *file)
 	if (file->url ||
 		!(mi_file_is(file, "image/") || mi_file_is(file, "audio/") ||
 		  mi_file_is(file, "video/") || mi_file_is_pdf(file)))
-		unsupported_file(MI_GEMINI, file);
+		unsupported_file(MI_GEMINI, file, kind);
 	appendStringInfoString(b, "{\"inlineData\": {\"mimeType\": ");
 	mi_json_string(b, file->content_type);
 	appendStringInfoString(b, ", \"data\": \"");
@@ -380,7 +408,7 @@ mi_chat(MiRequest *req)
 			if (!first)
 				appendStringInfoString(&b, ", ");
 			first = false;
-			gemini_part(&b, part->text, part->file);
+			gemini_part(&b, part->text, part->file, MI_MODEL_CHAT);
 		}
 		appendStringInfoString(&b, "]}]");
 		initStringInfo(&opts);
@@ -431,7 +459,7 @@ mi_chat(MiRequest *req)
 					appendStringInfo(&images, "%s\"%s\"", images.len ? ", " : "",
 									 mi_file_base64(part->file));
 				else
-					unsupported_file(p, part->file);
+					unsupported_file(p, part->file, MI_MODEL_CHAT);
 			}
 			mi_json_string(&b, str.data);
 			if (images.len > 0)
@@ -634,7 +662,7 @@ mi_embed_input(MiModel model, const char *text, MiFile *file, int *dim)
 	{
 		path = gemini_path(model.name, "embedContent");
 		appendStringInfoString(&b, "{\"content\": {\"parts\": [");
-		gemini_part(&b, text, file);
+		gemini_part(&b, text, file, MI_MODEL_EMBEDDING);
 		appendStringInfoString(&b, "]}}");
 	}
 	else
@@ -652,7 +680,7 @@ mi_embed_input(MiModel model, const char *text, MiFile *file, int *dim)
 			 * (Jina and others) take {"image": url-or-data-url}.
 			 */
 			if (p != MI_OPENAI_COMPATIBLE || !mi_file_is(file, "image/"))
-				unsupported_file(p, file);
+				unsupported_file(p, file, MI_MODEL_EMBEDDING);
 			appendStringInfoString(&b, "{\"image\": ");
 			mi_json_string(&b, file_url(file));
 			appendStringInfoChar(&b, '}');

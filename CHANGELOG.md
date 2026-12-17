@@ -2,6 +2,27 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 1.1.0 – unreleased
+
+- **Changed:** what the chosen provider, server or model does not support now always raises
+  SQLSTATE `0A000`, with a hint on what to do. Before, it usually gave `NULL` and a warning. To
+  get the message in the result instead, use `return_error_details => true`.
+- Requests that cannot work are no longer sent: embeddings and transcription with a Claude model,
+  for example, and PDF files with llamafile.
+- A server's own "not supported" reply is recognised and not retried.
+- The manual shows what works with which provider, and how to start a llamafile for embeddings.
+- Also tried with a real model now (Qwen3.5-0.8B in a llamafile): embeddings, similarity,
+  `mi_summarize_agg`, and images in `mi_parse_document` and `mi_complete`.
+
+To update, run `ALTER EXTENSION pg_mind UPDATE;` and open a new session.
+
+Known limitations:
+
+- OpenAI, Claude, Gemini and Ollama are still tested only against a mock server, and so are
+  `mi_transcribe` and PDF files.
+- Not every wording of "not supported" is known. One that is not recognised is reported as an
+  ordinary HTTP error (`MI003`).
+
 ## 1.0.0 – 2026-12-16
 
 First release.

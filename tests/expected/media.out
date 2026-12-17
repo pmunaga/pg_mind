@@ -26,7 +26,7 @@ ok - FR-190 gemini speakers
 SELECT t.is('FR-190 gemini words', mi_transcribe(to_file('@docs', 'hello.wav'), '{"timestamp_granularity": "word"}') #> '{segments,0}', '{"start": 0, "end": 1, "text": "Hello"}'::jsonb);
 ok - FR-190 gemini words
 SET mi.transcription_model = 'ollama::x';
-SELECT t.raises('FR-190 provider without transcription', $$SELECT mi_transcribe(to_file('@docs', 'hello.wav'))$$, 'MI001', '%does not offer transcription');
+SELECT t.raises('FR-190 provider without transcription', $$SELECT mi_transcribe(to_file('@docs', 'hello.wav'))$$, '0A000', 'mi_transcribe is not supported by provider "ollama"');
 ok - FR-190 provider without transcription
 RESET mi.transcription_model;
 SELECT t.is('FR-300 NULL', mi_transcribe(NULL), NULL);
@@ -71,7 +71,7 @@ SELECT t.is('FR-300 NULL document', mi_parse_document(NULL), NULL);
 ok - FR-300 NULL document
 SELECT t.is('FR-023 details', mi_parse_document(to_file('@docs', 'invoice.txt'), return_error_details => true) -> 'error', 'null'::jsonb);
 ok - FR-023 details
-SELECT t.is('FR-200 unsupported type', mi_parse_document(to_file('abc'::bytea, 'application/msword'), return_error_details => true) ->> 'error', 'provider "openai" does not accept files of type application/msword');
+SELECT t.is('FR-200 unsupported type', mi_parse_document(to_file('abc'::bytea, 'application/msword'), return_error_details => true) ->> 'error', 'files of type application/msword are not supported by provider "openai"');
 ok - FR-200 unsupported type
 SELECT t.raises('FR-200 mode', $$SELECT mi_parse_document(to_file('@docs', 'report.pdf'), '{"mode": "FAST"}')$$, '22023');
 ok - FR-200 mode

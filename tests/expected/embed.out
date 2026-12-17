@@ -26,7 +26,7 @@ ok - FR-140 image request
 SELECT t.is('FR-300 NULL', mi_embed('e', NULL::text), NULL);
 ok - FR-300 NULL
 SET mi.on_error = 'error';
-SELECT t.raises('FR-140 openai takes no image', $$SELECT mi_embed('e', to_file('abc'::bytea, 'image/png'))$$, 'MI006');
+SELECT t.raises('FR-140 openai takes no image', $$SELECT mi_embed('e', to_file('abc'::bytea, 'image/png'))$$, '0A000', 'embeddings of files of type image/png are not supported by provider "openai"');
 ok - FR-140 openai takes no image
 SELECT t.raises('FR-140 empty text', $$SELECT mi_embed('e', '')$$, 'MI007');
 ok - FR-140 empty text

@@ -22,8 +22,8 @@ Tests use `pg_regress` and a mock LLM written with the Python standard library.
 ## Decisions
 
 **D1. Errors.** Row-level failures are raised with SQLSTATE class `MI` and caught
-at the SQL function boundary. Only that class (except `MI001`, configuration) is
-caught. Catching without a subtransaction is safe here because the guarded code
+at the SQL function boundary. Only that class (except `MI001`, configuration) and
+`0A000` are caught. The latter is raised again, unless the caller asked for details. Catching without a subtransaction is safe here because the guarded code
 touches only memory and libcurl: no locks, buffers, catalog writes or SPI.
 
 **D2. Transport.** One libcurl handle per backend, reused for keep-alive. Callbacks

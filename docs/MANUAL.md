@@ -36,9 +36,34 @@ cast, PostgreSQL may report that the function is not unique.
 | `llamafile` | `http://localhost:8080/v1` | the loaded model | the loaded model | – |
 | `openai_compatible` | must be set | must be set | must be set | must be set |
 
-Vendors retire models, so set `mi.model` yourself if a default stops working. The
-[provider contract](../specs/001-mi-functions/contracts/providers.md) shows which file
-types each provider accepts.
+Vendors retire models, so set `mi.model` yourself if a default stops working.
+
+### What works with which provider
+
+| Function | `openai` | `anthropic` | `gemini` | `ollama` | `llamafile` |
+|---|---|---|---|---|---|
+| All functions on text, except those below | yes | yes | yes | yes | yes |
+| `mi_embed`, `mi_multi_embed`, `mi_similarity` on text | yes | **no** | yes | yes | if [started for it](#llamafile) |
+| The same three on images | **no** | **no** | model | **no** | **no** |
+| `mi_transcribe` | yes | **no** | yes | **no** | if you set `mi.transcription_model` |
+| `mi_parse_document`, and files in other functions: text | yes | yes | yes | yes | yes |
+| … images | model | yes | yes | model | model |
+| … PDF | model | yes | yes | **no** | **no** |
+| … audio | model | **no** | yes | **no** | model |
+
+*model*: depends on the model you choose. `openai_compatible` is not in the table, because it
+depends on the server; everything is sent, and the server decides.
+
+Where the table says **no**, the function stops with an error and a hint, without sending
+anything:
+
+```text
+ERROR:  mi_embed is not supported by provider "anthropic"
+HINT:  Set mi.embedding_model to another provider's model, for example "openai::text-embedding-3-small".
+```
+
+If it depends on the model or the server, and the server replies that it cannot do this, you get
+the same kind of error with the server's own explanation. See [Errors](#errors).
 
 ### Ollama
 
@@ -61,9 +86,17 @@ SET mi.provider = 'llamafile';
 SET mi.temperature = 0;      -- optional: steadier answers
 ```
 
-The embedding functions (`mi_embed`, `mi_multi_embed`, `mi_similarity`) fail with HTTP 501
-unless the server was started with `--embeddings`. Run a second server for an embedding
-model, or send embeddings elsewhere: `SET mi.embedding_model = 'ollama::nomic-embed-text'`.
+The embedding functions (`mi_embed`, `mi_multi_embed`, `mi_similarity`) need a server that was
+started for them. Chat models usually need a pooling type as well:
+
+```bash
+./model.llamafile --server --port 8080 --embeddings --pooling mean
+```
+
+We ran chat and embeddings together on such a server with Qwen3.5-0.8B. Chat models rate even
+unrelated texts as fairly similar, so use `mi_similarity` to compare and rank, not as a
+percentage. A dedicated embedding model usually separates texts better:
+`SET mi.embedding_model = 'ollama::nomic-embed-text'`.
 
 Very small models (around 1B parameters) make many mistakes. They are fine for trying things
 out, but check the answers before you use them, above all those of `mi_redact`.
@@ -128,7 +161,7 @@ or run `LOAD 'pg_mind';` as a superuser.
 | `mi.temperature` | `-1` | sampling temperature, 0 to 2; -1 sends none |
 | `mi.timeout_ms` | `2min` | limit for one HTTP attempt |
 | `mi.connect_timeout_ms` | `10s` | limit for connecting |
-| `mi.max_retries` | `2` | retries after connection failures and HTTP 408, 409, 429 and 5xx |
+| `mi.max_retries` | `2` | retries after connection failures and HTTP 408, 409, 429 and 5xx, except 501 |
 | `mi.retry_backoff_ms` | `500ms` | wait before the first retry, doubled each time; `Retry-After` is honoured |
 | `mi.on_error` | `null` | `null` or `error`, see [Errors](#errors) |
 | `mi.structured_output` | `native` | `prompt` describes the JSON schema in the prompt instead |
@@ -159,6 +192,11 @@ then has no effect. Later versions reject it.
 **Mistakes in the call or the configuration always raise an error**: an unknown option, a
 single category, a missing API key.
 
+**What the chosen LLM cannot do always raises an error** (`0A000`), because it would fail for
+every row: embeddings with Claude, for example, or a PDF file with Ollama. One unsupported file
+among many therefore stops the query. To go on, use `return_error_details => true`, or select
+the files by type first.
+
 **Failures of a single row** are, by default, a `WARNING` and a `NULL` result, so that one
 bad row does not end a long query. Change that with `SET mi.on_error = 'error'`.
 
@@ -170,18 +208,19 @@ SELECT mi_translate('Good morning', 'en', 'de', return_error_details => true)::j
 SELECT mi_filter('Paris is in France', return_error_details => true) -> 'value';
 ```
 
-`mi_extract` and `mi_multi_embed` always report failures in their own `error` member.
+`mi_extract` and `mi_multi_embed` report failures of a row in their own `error` member.
 `mi_redact` always raises, unless you ask for details, so that unredacted text is never
 mistaken for a clean result.
 
 | SQLSTATE | Meaning |
 |---|---|
+| `0A000` | not supported by the provider, server or model (always raised) |
 | `MI001` | configuration is missing (always raised) |
 | `MI002` | no connection, or a timeout |
 | `MI003` | the provider returned an HTTP error |
 | `MI004` | the response is malformed, incomplete or fails validation |
 | `MI005` | the model or a safety filter declined |
-| `MI006` | a file cannot be read, or its type is not accepted |
+| `MI006` | a file cannot be read, or is not a recording |
 | `MI007` | the input is empty |
 
 Output that hits the token limit is an error where JSON was required. For plain text you
@@ -497,6 +536,8 @@ The database server never downloads URLs. Only images (OpenAI style, Claude) and
 | `permission denied for function mi_…` | A superuser runs `SELECT mi_grant_usage('role')` |
 | `no API key is configured` | Set the key and reload. The server sees its own environment, not your shell's |
 | Every result is `NULL` | Read the warnings, or `SET mi.on_error = 'error'` |
+| `… is not supported by provider …` | See [What works with which provider](#what-works-with-which-provider) |
+| `Pooling type 'none' is not OAI compatible` | Start the llamafile with `--embeddings --pooling mean` |
 | `request to ollama failed` | Ollama is not running, or not reachable from the database server |
 | `HTTP 404` from Ollama | The model is not installed: `ollama pull <model>` |
 | `HTTP 400` mentioning a schema | `SET mi.structured_output = 'prompt'` |
@@ -507,5 +548,10 @@ The database server never downloads URLs. Only images (OpenAI style, Claude) and
 
 ## Upgrade and removal
 
-After installing a new version, run `ALTER EXTENSION pg_mind UPDATE;` in each database.
+After installing a new version, run `ALTER EXTENSION pg_mind UPDATE;` in each database, and
+open new sessions, since an open session keeps the old library.
+
+**From 1.0.0 to 1.1.0:** what the LLM does not support now always raises `0A000`. Before, it gave
+`NULL` and a warning, or error `MI001` or `MI006`. Check code that relies on those.
+
 `DROP EXTENSION pg_mind;` removes it. Also take `pg_mind` out of `session_preload_libraries`.

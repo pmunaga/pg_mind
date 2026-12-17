@@ -25,9 +25,9 @@ mi_version(PG_FUNCTION_ARGS)
 }
 
 /*
- * Called from a PG_CATCH block. Row-level failures are returned; everything
- * else (bad arguments, missing configuration, cancels, out of memory) is
- * thrown again.
+ * Called from a PG_CATCH block. Row-level failures and unsupported features
+ * are returned; everything else (bad arguments, missing configuration,
+ * cancels, out of memory) is thrown again.
  */
 MiError *
 mi_catch(MemoryContext cxt)
@@ -36,8 +36,9 @@ mi_catch(MemoryContext cxt)
 	ErrorData  *edata;
 	int			code = geterrcode();
 
-	if (ERRCODE_TO_CATEGORY(code) != ERRCODE_TO_CATEGORY(ERRCODE_MI_CONFIG) ||
-		code == ERRCODE_MI_CONFIG)
+	if (code != ERRCODE_FEATURE_NOT_SUPPORTED &&
+		(ERRCODE_TO_CATEGORY(code) != ERRCODE_TO_CATEGORY(ERRCODE_MI_CONFIG) ||
+		 code == ERRCODE_MI_CONFIG))
 		PG_RE_THROW();
 
 	MemoryContextSwitchTo(cxt);
@@ -51,11 +52,18 @@ mi_catch(MemoryContext cxt)
 	return err;
 }
 
-/* Raise, or warn, depending on mi.on_error. */
+/* A NULL would hide that the chosen model can never do what was asked. */
+bool
+mi_must_raise(MiError *err)
+{
+	return mi_on_error_raise || err->sqlstate == ERRCODE_FEATURE_NOT_SUPPORTED;
+}
+
+/* Raise, or warn, depending on the error and on mi.on_error. */
 void
 mi_report(MiError *err, bool always_raise)
 {
-	ereport((always_raise || mi_on_error_raise) ? ERROR : WARNING,
+	ereport((always_raise || mi_must_raise(err)) ? ERROR : WARNING,
 			(errcode(err->sqlstate), errmsg("%s", err->message),
 			 err->hint ? errhint("%s", err->hint) : 0));
 }

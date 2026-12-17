@@ -113,7 +113,8 @@ mi_transcribe(PG_FUNCTION_ARGS)
 
 	MI_GUARD(err);
 	{
-		MiModel		model = mi_resolve_model(NULL, MI_MODEL_TRANSCRIPTION);
+		MiModel		model = mi_resolve_model(NULL, MI_MODEL_TRANSCRIPTION,
+										 "mi_transcribe");
 		MiFile	   *file = mi_file_from_datum(PG_GETARG_DATUM(0));
 		JsonbContainer *res;
 		StringInfoData buf;
@@ -123,12 +124,6 @@ mi_transcribe(PG_FUNCTION_ARGS)
 			ereport(ERROR,
 					(errcode(ERRCODE_MI_FILE),
 					 errmsg("files of type %s cannot be transcribed", file->content_type)));
-		if (model.provider == MI_ANTHROPIC || model.provider == MI_OLLAMA)
-			ereport(ERROR,
-					(errcode(ERRCODE_MI_CONFIG),
-					 errmsg("provider \"%s\" does not offer transcription",
-							mi_providers[model.provider].name),
-					 errhint("Set mi.transcription_model to a model of another provider.")));
 		res = model.provider == MI_GEMINI ? transcribe_chat(model, file, by)
 			: transcribe_openai(model, file, by);
 

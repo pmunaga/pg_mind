@@ -69,6 +69,50 @@ retryable(long status)
 	return status == 408 || status == 409 || status == 429 || status >= 500;
 }
 
+static bool
+contains(const char *s, const char *what)
+{
+	size_t		len = strlen(what);
+
+	for (; *s; s++)
+		if (pg_strncasecmp(s, what, len) == 0)
+			return true;
+	return false;
+}
+
+/*
+ * Does this error say that the server or the loaded model cannot do what was
+ * asked? There is no common code for it, so known wordings are compared. They
+ * are narrow on purpose: a complaint about one row's data, such as a broken
+ * image, must not match. The sources are in contracts/providers.md.
+ */
+static bool
+unsupported(long status, const char *body)
+{
+	static const char *const wordings[] = {
+		"not_supported_error",
+		"does not support embeddings",
+		"pooling type 'none'",
+		"does not support image input",
+		"does not support audio input",
+		"image input is not supported",
+		"audio input is not supported",
+		"unsupported content[].type",
+		"missing data required for image input",
+		"image_url is only supported by certain models",
+		"input modality is not enabled",
+		"is not a multimodal model",
+	};
+
+	if (status == 501)
+		return true;
+	if (status >= 400)
+		for (int i = 0; i < lengthof(wordings); i++)
+			if (contains(body, wordings[i]))
+				return true;
+	return false;
+}
+
 /* Collect headers as plain strings first, so that nothing leaks on error. */
 static List *
 build_headers(MiProvider provider, bool json)
@@ -339,6 +383,16 @@ mi_http_post(MiProvider provider, const char *path, const char *body, List *form
 
 		if (rc == CURLE_OK && status >= 200 && status < 300)
 			return to_server_encoding(text, buf.len);
+
+		if (rc == CURLE_OK && unsupported(status, text))
+			ereport(ERROR,
+					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+					 errmsg("%s does not support this request (HTTP %ld): %s",
+							name, status,
+							error_message(to_server_encoding(text, buf.len))),
+					 errhint(contains(text, "--embeddings") || contains(text, "pooling type") ?
+							 "Start the server with --embeddings and a pooling type, for example --pooling mean." :
+							 "Choose another model, or a model of another provider.")));
 
 		/* A timed-out request may have been billed: do not repeat it. */
 		if (attempt >= mi_max_retries ||

@@ -1424,8 +1424,8 @@ extract(FunctionCallInfo fcinfo, InputKind kind)
 	}
 	MI_GUARD_END(err);
 
-	/* This function always has an "error" member, so it never returns NULL. */
-	if (err != NULL && !mi_on_error_raise)
+	/* Failures go into the "error" member, so this never returns NULL. */
+	if (err != NULL && !mi_must_raise(err))
 	{
 		StringInfoData buf;
 
@@ -1464,7 +1464,8 @@ embed(FunctionCallInfo fcinfo, InputKind kind)
 		PG_RETURN_NULL();
 	MI_GUARD(err);
 	{
-		MiModel		model = mi_resolve_model(mi_arg_text(fcinfo, 0), MI_MODEL_EMBEDDING);
+		MiModel		model = mi_resolve_model(mi_arg_text(fcinfo, 0), MI_MODEL_EMBEDDING,
+										 "mi_embed");
 		int			dim;
 		float	   *vec = mi_embed_input(model,
 										 kind == IN_TEXT ? mi_arg_text(fcinfo, 1) : NULL,
@@ -1544,7 +1545,8 @@ multi_embed(FunctionCallInfo fcinfo, InputKind kind)
 
 	MI_GUARD(err);
 	{
-		MiModel		model = mi_resolve_model(mi_arg_text(fcinfo, 0), MI_MODEL_EMBEDDING);
+		MiModel		model = mi_resolve_model(mi_arg_text(fcinfo, 0), MI_MODEL_EMBEDDING,
+										 "mi_multi_embed");
 		MiFile	   *file = kind == IN_FILE ? mi_file_from_datum(PG_GETARG_DATUM(1)) : NULL;
 		int			dim;
 		float	   *vec = mi_embed_input(model,
@@ -1563,7 +1565,7 @@ multi_embed(FunctionCallInfo fcinfo, InputKind kind)
 	MI_GUARD_END(err);
 
 	/* Like mi_extract, the result always has an "error" member. */
-	if (err != NULL && mi_on_error_raise)
+	if (err != NULL && mi_must_raise(err))
 		mi_report(err, true);
 	return mi_return(fcinfo, err, true, NULL, value, true, false);
 }
@@ -1605,7 +1607,8 @@ similarity(FunctionCallInfo fcinfo, InputKind kind)
 
 	MI_GUARD(err);
 	{
-		MiModel		model = mi_resolve_model(name, MI_MODEL_EMBEDDING);
+		MiModel		model = mi_resolve_model(name, MI_MODEL_EMBEDDING,
+										 "mi_similarity");
 		float	   *vec[2];
 		int			dim[2];
 		double		dot = 0;

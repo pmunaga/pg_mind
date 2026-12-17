@@ -16,7 +16,7 @@ SELECT t.is('FR-190 gemini', mi_transcribe(to_file('@docs', 'hello.wav')), '{"au
 SELECT t.is('FR-190 gemini speakers', mi_transcribe(to_file('@docs', 'hello.wav'), '{"timestamp_granularity": "speaker"}') #>> '{segments,1,speaker_label}', 'SPEAKER_01');
 SELECT t.is('FR-190 gemini words', mi_transcribe(to_file('@docs', 'hello.wav'), '{"timestamp_granularity": "word"}') #> '{segments,0}', '{"start": 0, "end": 1, "text": "Hello"}'::jsonb);
 SET mi.transcription_model = 'ollama::x';
-SELECT t.raises('FR-190 provider without transcription', $$SELECT mi_transcribe(to_file('@docs', 'hello.wav'))$$, 'MI001', '%does not offer transcription');
+SELECT t.raises('FR-190 provider without transcription', $$SELECT mi_transcribe(to_file('@docs', 'hello.wav'))$$, '0A000', 'mi_transcribe is not supported by provider "ollama"');
 RESET mi.transcription_model;
 SELECT t.is('FR-300 NULL', mi_transcribe(NULL), NULL);
 SELECT t.is('FR-190 not audio', mi_transcribe(to_file('@docs', 'report.pdf'), return_error_details => true) ->> 'error', 'files of type application/pdf cannot be transcribed');
@@ -40,7 +40,7 @@ SELECT t.is('FR-200 text file, split', mi_parse_document(to_file('@docs', 'invoi
 SELECT t.is('FR-200 text files need no model', t.count(), 0::bigint);
 SELECT t.is('FR-300 NULL document', mi_parse_document(NULL), NULL);
 SELECT t.is('FR-023 details', mi_parse_document(to_file('@docs', 'invoice.txt'), return_error_details => true) -> 'error', 'null'::jsonb);
-SELECT t.is('FR-200 unsupported type', mi_parse_document(to_file('abc'::bytea, 'application/msword'), return_error_details => true) ->> 'error', 'provider "openai" does not accept files of type application/msword');
+SELECT t.is('FR-200 unsupported type', mi_parse_document(to_file('abc'::bytea, 'application/msword'), return_error_details => true) ->> 'error', 'files of type application/msword are not supported by provider "openai"');
 SELECT t.raises('FR-200 mode', $$SELECT mi_parse_document(to_file('@docs', 'report.pdf'), '{"mode": "FAST"}')$$, '22023');
 SELECT t.raises('FR-200 images', $$SELECT mi_parse_document(to_file('@docs', 'report.pdf'), '{"extract_images": true}')$$, '0A000');
 SELECT t.raises('FR-200 page_split type', $$SELECT mi_parse_document(to_file('@docs', 'report.pdf'), '{"page_split": "yes"}')$$, '22023');

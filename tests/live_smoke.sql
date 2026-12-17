@@ -15,7 +15,9 @@ SELECT CASE WHEN mi_extract('Ada Lovelace was born in London.', '{"city": "Place
 SELECT CASE WHEN mi_redact('Please write to joe@example.com today.', ARRAY['EMAIL']) = 'Please write to [EMAIL] today.' THEN 'ok' ELSE 'CHECK' END || ' mi_redact';
 SELECT CASE WHEN mi_translate('Guten Morgen', '', 'en') ILIKE '%good morning%' THEN 'ok' ELSE 'CHECK' END || ' mi_translate';
 SELECT CASE WHEN mi_agg(x, 'Which fruit is mentioned most often? Answer with one word.') ILIKE '%apple%' THEN 'ok' ELSE 'CHECK' END || ' mi_agg' FROM (VALUES ('apple'), ('pear'), ('apple'), ('apple')) v(x);
--- A chat server often has no embeddings, so this one only warns
-SET mi.on_error = 'null';
-SELECT CASE WHEN current_setting('mi.provider') = 'anthropic' AND current_setting('mi.embedding_model') = '' THEN 'skipped mi_similarity: Claude has no embeddings'
-            WHEN mi_similarity('a cat sleeps', 'a kitten naps') > mi_similarity('a cat sleeps', 'stock prices fell') THEN 'ok mi_similarity' ELSE 'CHECK mi_similarity' END;
+SELECT CASE WHEN mi_summarize_agg(x) ILIKE ANY (ARRAY['%late%', '%slow%', '%deliver%', '%ship%']) THEN 'ok' ELSE 'CHECK' END || ' mi_summarize_agg' FROM (VALUES ('The delivery was late.'), ('Shipping was slow.'), ('My parcel came a week late.')) v(x);
+-- Not every LLM has embeddings. An error that says "not supported" is correct then.
+\set ON_ERROR_STOP off
+SELECT CASE WHEN array_length(mi_embed('', 'a cat sleeps'), 1) > 0 THEN 'ok' ELSE 'CHECK' END || ' mi_embed';
+SELECT CASE WHEN mi_multi_embed('', 'a cat sleeps') #> '{value,0,embedding,0}' IS NOT NULL THEN 'ok' ELSE 'CHECK' END || ' mi_multi_embed';
+SELECT CASE WHEN mi_similarity('a cat sleeps', 'a kitten naps') > mi_similarity('a cat sleeps', 'stock prices fell') THEN 'ok' ELSE 'CHECK' END || ' mi_similarity';

@@ -1,6 +1,6 @@
 # Feature specification: MI functions
 
-Status: implemented in 1.0.0.
+Status: implemented in 1.1.0. FR-028 is new in that version.
 
 ## Goal
 
@@ -40,14 +40,15 @@ Gemini, or anything that speaks the OpenAI protocol).
 ### Transport and errors
 | ID | Requirement |
 |---|---|
-| FR-020 | Connection failures and HTTP 408, 409, 429, 5xx are retried up to `mi.max_retries` times with exponential backoff, honouring `Retry-After`. Other 4xx are not retried. |
+| FR-020 | Connection failures and HTTP 408, 409, 429 and 5xx other than 501 are retried up to `mi.max_retries` times with exponential backoff, honouring `Retry-After`. Other 4xx are not retried. |
 | FR-021 | Requests obey `mi.timeout_ms` and can be cancelled (`statement_timeout`, `pg_cancel_backend`). |
 | FR-022 | Row-level failures return `NULL` with a `WARNING` when `mi.on_error = 'null'` (default), or raise when `'error'`. |
 | FR-023 | `return_error_details => true` yields `{"value": …, "error": …}` and never raises for a row-level failure. |
 | FR-024 | Invalid arguments and missing configuration always raise. |
-| FR-025 | Failures carry SQLSTATEs `MI001`–`MI007`. |
+| FR-025 | Failures carry SQLSTATEs `MI001`–`MI007`, or `0A000` for what is not supported. |
 | FR-026 | A refusal is an error (`MI005`). Truncated output is an error when JSON was required, otherwise a `WARNING`. |
 | FR-027 | Redirects are not followed, and only `http`/`https` are allowed. |
+| FR-028 | What a provider, server or model cannot do raises `0A000` with a hint, whatever `mi.on_error` says; only `return_error_details => true` returns it instead. No request is sent if the provider is known to lack the feature. If the server says so itself, the request is not repeated. |
 
 ### Functions
 | ID | Requirement |
@@ -90,6 +91,7 @@ Gemini, or anything that speaks the OpenAI protocol).
 | Confidence scores | reported by the model, not calibrated | no portable source |
 | File citations, `extract_images` | rejected | models do not return reliable coordinates |
 | `mi_multi_embed` | one embedding per asset, not per clip | needs a segmenting media service |
+| Unsupported features | raise by default, unlike other failures | the cause is the choice of model, so a `NULL` per row would only hide it |
 | `mi_redact` row errors | raises, unless `return_error_details` | fail closed |
 
 ## Out of scope

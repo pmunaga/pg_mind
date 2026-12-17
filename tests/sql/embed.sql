@@ -15,7 +15,7 @@ SELECT t.is('FR-140 image', array_length(mi_embed('openai_compatible::clip', to_
 SELECT t.is('FR-140 image request', t.last() #> '{body,input}', '[{"image": "data:image/png;base64,YWJj"}]'::jsonb);
 SELECT t.is('FR-300 NULL', mi_embed('e', NULL::text), NULL);
 SET mi.on_error = 'error';
-SELECT t.raises('FR-140 openai takes no image', $$SELECT mi_embed('e', to_file('abc'::bytea, 'image/png'))$$, 'MI006');
+SELECT t.raises('FR-140 openai takes no image', $$SELECT mi_embed('e', to_file('abc'::bytea, 'image/png'))$$, '0A000', 'embeddings of files of type image/png are not supported by provider "openai"');
 SELECT t.raises('FR-140 empty text', $$SELECT mi_embed('e', '')$$, 'MI007');
 SELECT t.raises('FR-140 no embedding', $$SELECT mi_embed('e', '<<RAW {"data": []}>>')$$, 'MI004', '%no embedding%');
 SELECT t.raises('FR-140 not numbers', $$SELECT mi_embed('e', '<<RAW {"data": [{"embedding": [1, "x"]}]}>>')$$, 'MI004', '%invalid number%');

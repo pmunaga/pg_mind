@@ -13,6 +13,7 @@
 - [x] T11 Privileges (FR-302)
 - [x] T12 Mock LLM, regression suite, traceability check
 - [x] T13 Manual, CI, community files
+- [x] T14 Clear errors for what a provider or model does not support (FR-028)
 
 ## Ideas for later
 - Concurrent requests within a query (`curl_multi`)

@@ -5,7 +5,7 @@ It speaks the wire formats of OpenAI, Claude, Gemini and Ollama. Replies are
 deterministic. Text sent to the model can carry a directive:
 
     <<REPLY text>>       answer with exactly this text
-    <<STATUS code>>      fail with this HTTP status
+    <<STATUS code>>      fail with this HTTP status; a message may follow the code
     <<FLAKY n code>>     fail n times with this status, then answer normally
     <<RAW text>>         send this as the whole response body
     <<HANG seconds>>     answer late
@@ -146,7 +146,8 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(float(hang))
         status = directive(text, "STATUS")
         if status:
-            self.send(int(status), {"error": {"message": f"mock error {status}"}})
+            code, _, message = status.partition(" ")
+            self.send(int(code), {"error": {"message": message or f"mock error {code}"}})
             return True
         flaky = directive(text, "FLAKY")
         if flaky:

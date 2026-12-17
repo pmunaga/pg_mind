@@ -49,7 +49,7 @@ SELECT mi_complete('', 'hi');
 SELECT t.is('FR-012 configured default with provider', t.last() ->> 'path', '/api/chat');
 RESET mi.model;
 SELECT t.raises('FR-012 no default for openai_compatible', $$SELECT mi_complete('openai_compatible::', 'hi')$$, 'MI001', '%no model%');
-SELECT t.raises('FR-012 anthropic has no embeddings', $$SELECT mi_embed('anthropic::', 'hi')$$, 'MI001', '%does not offer embeddings%');
+SELECT t.raises('FR-012 anthropic has no embeddings', $$SELECT mi_embed('anthropic::', 'hi')$$, '0A000', 'mi_embed is not supported by provider "anthropic"');
 
 -- sampling options under each provider's names
 SELECT mi_complete('gpt-x', 'hi', '{"temperature": 0, "top_p": 0.5, "max_tokens": 9}'::jsonb);

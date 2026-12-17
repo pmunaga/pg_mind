@@ -18,9 +18,13 @@
 #include "varatt.h"
 #endif
 
-#define PG_MIND_VERSION "1.0.0"
+#define PG_MIND_VERSION "1.1.0"
 
-/* ---- SQLSTATEs. All but MI001 are row-level and can be turned into NULL. */
+/*
+ * ---- SQLSTATEs. All but MI001 are row-level and can be turned into NULL.
+ * ERRCODE_FEATURE_NOT_SUPPORTED is for what a provider or model cannot do. It
+ * is raised whatever mi.on_error says, and can only be returned as a detail.
+ */
 #define ERRCODE_MI_CONFIG     MAKE_SQLSTATE('M', 'I', '0', '0', '1')
 #define ERRCODE_MI_TRANSPORT  MAKE_SQLSTATE('M', 'I', '0', '0', '2')
 #define ERRCODE_MI_HTTP       MAKE_SQLSTATE('M', 'I', '0', '0', '3')
@@ -140,7 +144,8 @@ typedef struct MiResponse
 	int64		completion_tokens;
 } MiResponse;
 
-extern MiModel mi_resolve_model(const char *name, MiModelKind kind);
+extern MiModel mi_resolve_model(const char *name, MiModelKind kind,
+								const char *function);
 extern MiRequest *mi_new_request(const char *model, const char *system);
 extern void mi_add_text(MiRequest *req, const char *text);
 extern void mi_add_file(MiRequest *req, MiFile *file);
@@ -196,6 +201,7 @@ typedef struct MiError
 } MiError;
 
 extern MiError *mi_catch(MemoryContext cxt);
+extern bool mi_must_raise(MiError *err);
 extern void mi_report(MiError *err, bool always_raise);
 extern Datum mi_return(FunctionCallInfo fcinfo, MiError *err, bool details,
 					   const char *text, const char *json, bool as_jsonb,

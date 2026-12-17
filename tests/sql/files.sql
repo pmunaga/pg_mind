@@ -58,9 +58,9 @@ SELECT mi_complete('ollama::m', 'What?', to_file('abc'::bytea, 'image/png'));
 SELECT t.is('FR-100 ollama image', t.last() #> '{body,messages,0}', '{"role": "user", "content": "What?", "images": ["YWJj"]}'::jsonb);
 SELECT mi_complete('ollama::m', 'What?', to_file('@docs', 'invoice.txt'));
 SELECT t.ok('FR-100 text files are inlined', t.last() #>> '{body,messages,0,content}' LIKE '%Invoice 42 for Acme%What?');
-SELECT t.raises('FR-100 ollama takes no PDF', $$SELECT mi_complete('ollama::m', 'x', to_file('@docs', 'report.pdf'))$$, 'MI006', 'provider "ollama" does not accept files of type application/pdf');
-SELECT t.raises('FR-100 anthropic takes no audio', $$SELECT mi_complete('anthropic::m', 'x', to_file('@docs', 'hello.wav'))$$, 'MI006');
-SELECT t.raises('FR-100 gemini takes no URL', $$SELECT mi_complete('gemini::m', 'x', to_file('https://example.com/a.png'))$$, 'MI006', '%by URL');
+SELECT t.raises('FR-100 ollama takes no PDF', $$SELECT mi_complete('ollama::m', 'x', to_file('@docs', 'report.pdf'))$$, '0A000', 'files of type application/pdf are not supported by provider "ollama"');
+SELECT t.raises('FR-100 anthropic takes no audio', $$SELECT mi_complete('anthropic::m', 'x', to_file('@docs', 'hello.wav'))$$, '0A000');
+SELECT t.raises('FR-100 gemini takes no URL', $$SELECT mi_complete('gemini::m', 'x', to_file('https://example.com/a.png'))$$, '0A000', 'files of type image/png given by URL are not supported by provider "gemini"');
 
 -- prompt()
 SELECT t.is('FR-240 prompt object', prompt('Is {0} in {1}?', 'Paris', 42), '{"template": "Is {0} in {1}?", "args": ["Paris", "42"]}'::jsonb);

@@ -40,7 +40,8 @@ contract.
 
 ## Rules for C code
 
-- Row-level failures use the `ERRCODE_MI_*` codes. Wrong arguments use standard codes.
+- Row-level failures use the `ERRCODE_MI_*` codes. What a provider or model cannot do uses
+  `ERRCODE_FEATURE_NOT_SUPPORTED`, with a hint. Wrong arguments use standard codes.
 - Inside `MI_GUARD`, touch only memory and libcurl: no SPI, no locks.
 - Never call anything that can `ereport` from a libcurl callback, or while a `curl_slist` or
   `curl_mime` is allocated.

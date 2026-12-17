@@ -158,7 +158,11 @@ SET mi.temperature = 0;   -- optional: steadier answers
 ```
 
 It uses whichever model the llamafile contains. Embeddings need a llamafile started with
-`--embeddings`.
+`--embeddings`, and chat models usually need a pooling type too:
+
+```bash
+./model.llamafile --server --embeddings --pooling mean
+```
 
 ### OpenAI
 
@@ -236,6 +240,10 @@ SHOW mi.provider;
 SELECT mi_complete('', 'What is the capital of France? Answer with one word.');
 ```
 
+If the LLM cannot do what you ask, such as embeddings with Claude, you get an error that says
+so. The manual lists
+[what works with which provider](docs/MANUAL.md#what-works-with-which-provider).
+
 If the result is `NULL`, the warning says why; pgAdmin shows it under **Messages**. When
 you switch to another LLM, open a new session, or run `RESET ALL` first, so that no model
 name or address is left over.
@@ -257,7 +265,7 @@ If installing needs `sudo`, run `sudo make install` first, then:
 PG_CONFIG=/path/to/pg_config tests/run_tests.sh
 ```
 
-It ends with `All 19 tests passed`. When something fails, the differences are printed
+It ends with `All 20 tests passed`. When something fails, the differences are printed
 and kept in `tests/out/`.
 
 ### 2. By hand, without an LLM
@@ -283,7 +291,7 @@ SELECT mi_complete('m', '<<STATUS 400>>');                             -- NULL a
 
 This script asks easy questions and checks the answers. Choose the provider with
 `PGOPTIONS`; it works with whatever you have configured. With a hosted provider it
-makes about ten small, billed requests.
+makes about 15 small, billed requests.
 
 ```bash
 PGOPTIONS="-c session_preload_libraries=pg_mind -c mi.provider=ollama" psql -d mydb -f tests/live_smoke.sql
