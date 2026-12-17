@@ -6,6 +6,8 @@ Classify, filter, extract, translate, redact, summarise and embed data with an L
 in plain SQL. `pg_mind` is an independent, open-source C extension. You choose the model: a
 local one, or a hosted one.
 
+**[See every function with an example on the website](https://pmunaga.github.io/pg_mind/)**
+
 ```sql
 SELECT id, mi_classify(body, ARRAY['billing', 'bug', 'praise']) ->> 'labels' AS topic
 FROM   tickets

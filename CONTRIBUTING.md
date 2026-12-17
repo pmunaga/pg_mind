@@ -11,7 +11,8 @@ Thank you for helping. For anything larger than a small fix, please open an issu
    Cover normal use, failures and edge cases.
 3. **Code.** Follow PostgreSQL's C style: tabs, and braces on their own lines. It must compile
    without warnings on PostgreSQL 14 to 18.
-4. **Document** user-visible changes in `docs/MANUAL.md` and `CHANGELOG.md`.
+4. **Document** user-visible changes in `docs/MANUAL.md` and `CHANGELOG.md`. For a release or a new
+   function, also update the website, `docs/index.html`. Show only results you really got.
 
 Run both checks before you open a pull request:
 

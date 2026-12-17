@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pg_mind: AI functions for PostgreSQL</title>
+<meta name="description" content="Open-source PostgreSQL extension with AI functions in plain SQL: classify, filter, extract, translate, redact, summarise and embed, with a local or cloud LLM.">
+<meta property="og:title" content="pg_mind: give your Postgres a mind">
+<meta property="og:description" content="Open-source PostgreSQL extension with AI functions in plain SQL: classify, filter, extract, translate, redact, summarise and embed, with a local or cloud LLM.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pmunaga.github.io/pg_mind/">
+<meta property="og:image" content="https://pmunaga.github.io/pg_mind/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312356b'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='15' font-weight='bold' text-anchor='middle' fill='%23ffd84a'%3Emi%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#functions">Skip to the functions</a>
+<div class="banner"><div class="wrap">
+<div class="say">
+<p class="name">pg_mind</p>
+<h1>Give your Postgres a mind.</h1>
+<p class="sub">AI functions in plain SQL, with a local or cloud LLM. Open source, for PostgreSQL 14 to 18.</p>
+<p class="go"><a class="btn" href="#install">Install</a><a class="plain" href="https://github.com/pmunaga/pg_mind">View on GitHub</a></p>
+</div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_redact</b>(body) AS ticket,
+       <b>mi_classify</b>(body,
+         ARRAY['billing', 'bug', 'praise'])
+         #&gt;&gt; '{labels,0}' AS topic
+FROM   tickets;</code></pre><div class="r"><table><thead><tr><th>ticket</th><th>topic</th></tr></thead><tbody>
+<tr><td>I was charged twice. Reach me at <mark>[EMAIL]</mark></td><td>billing</td></tr>
+<tr><td>The app crashes when I log in</td><td>bug</td></tr>
+<tr><td>Love the new dashboard, great work!</td><td>praise</td></tr></tbody></table></div></div>
+</div></div>
+<nav aria-label="Page"><div class="wrap"><a href="#functions">Functions</a><a href="#providers">Providers</a><a href="#install">Install</a><a href="#versions">Version history</a><a href="https://github.com/pmunaga/pg_mind/blob/main/docs/MANUAL.md">Manual</a></div></nav>
+<main class="wrap">
+<section id="functions" class="intro">
+<header><h2>Functions</h2>
+<p>There are 15 AI functions and 6 helpers. Each one below has a description, a scenario and an example. The prefix <code>mi_</code> is short for <em>mind</em>.</p>
+<p>Unless noted otherwise, the results are real. They come from Qwen3.5-0.8B, a very small model in a llamafile on a laptop, so a larger model should do better. Yours will word things differently.</p></header>
+<ul class="index"><li><a href="#text">Read and sort text</a><ul><li><a href="#mi_classify"><code>mi_classify</code></a></li><li><a href="#mi_filter"><code>mi_filter</code></a></li><li><a href="#mi_extract"><code>mi_extract</code></a></li><li><a href="#mi_sentiment"><code>mi_sentiment</code></a></li><li><a href="#mi_redact"><code>mi_redact</code></a></li></ul></li><li><a href="#write">Write and translate</a><ul><li><a href="#mi_complete"><code>mi_complete</code></a></li><li><a href="#mi_summarize"><code>mi_summarize</code></a></li><li><a href="#mi_translate"><code>mi_translate</code></a></li></ul></li><li><a href="#rows">Ask about many rows</a><ul><li><a href="#mi_agg"><code>mi_agg</code></a></li><li><a href="#mi_summarize_agg"><code>mi_summarize_agg</code></a></li></ul></li><li><a href="#vectors">Compare by meaning</a><ul><li><a href="#mi_similarity"><code>mi_similarity</code></a></li><li><a href="#mi_embed"><code>mi_embed</code></a></li><li><a href="#mi_multi_embed"><code>mi_multi_embed</code></a></li></ul></li><li><a href="#media">Read documents and recordings</a><ul><li><a href="#mi_parse_document"><code>mi_parse_document</code></a></li><li><a href="#mi_transcribe"><code>mi_transcribe</code></a></li></ul></li><li><a href="#helpers">Helpers</a><ul><li><a href="#mi_count_tokens"><code>mi_count_tokens</code></a></li><li><a href="#to_file"><code>to_file</code></a></li><li><a href="#prompt"><code>prompt</code></a></li><li><a href="#mi_grant_usage"><code>mi_grant_usage</code></a></li><li><a href="#mi_revoke_usage"><code>mi_revoke_usage</code></a></li><li><a href="#mi_version"><code>mi_version</code></a></li></ul></li></ul>
+</section>
+<section id="text"><header><h2>Read and sort text</h2><p>Turn free text into values you can filter, group and join on.</p></header><article id="mi_classify">
+<div class="about"><h3>mi_classify</h3><p>Puts a text into one or more of your own categories.</p><p class="scene"><strong>Scenario.</strong> Route each support ticket to the right team.</p></div>
+<div class="demo"><pre class="q"><code>SELECT id,
+       <b>mi_classify</b>(body,
+         ARRAY['billing', 'bug', 'praise'])
+         #&gt;&gt; '{labels,0}' AS topic
+FROM   tickets;</code></pre><div class="r"><table><thead><tr><th>id</th><th>topic</th></tr></thead><tbody><tr><td>1</td><td>billing</td></tr><tr><td>2</td><td>bug</td></tr><tr><td>3</td><td>praise</td></tr></tbody></table></div></div>
+</article><article id="mi_filter">
+<div class="about"><h3>mi_filter</h3><p>Answers true or false, so you can use meaning as a condition in <code>WHERE</code>.</p><p class="scene"><strong>Scenario.</strong> List only the tickets that report a problem.</p></div>
+<div class="demo"><pre class="q"><code>SELECT id, body
+FROM   tickets
+WHERE  <b>mi_filter</b>(
+  'The customer reports a problem: ' || body);</code></pre><div class="r"><table><thead><tr><th>id</th><th>body</th></tr></thead><tbody><tr><td>1</td><td>I was charged twice for March.</td></tr><tr><td>2</td><td>The app crashes when I log in.</td></tr></tbody></table></div></div>
+</article><article id="mi_extract">
+<div class="about"><h3>mi_extract</h3><p>Pulls values out of a text or file, by question or JSON schema.</p><p class="scene"><strong>Scenario.</strong> Read the key facts from an order confirmation.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_extract</b>(
+  'Order 7781 from Blue River Ltd, 250 EUR,
+   due 3 May 2026.',
+  '{"customer": "Who is the customer?",
+    "amount": "What is the amount?",
+    "due": "When is it due?"}'::jsonb)
+  -&gt; 'response' AS invoice;</code></pre><div class="r"><table><thead><tr><th>invoice</th></tr></thead><tbody><tr><td>{&quot;due&quot;: &quot;3 May 2026&quot;, &quot;amount&quot;: &quot;250 EUR&quot;, &quot;customer&quot;: &quot;Blue River Ltd&quot;}</td></tr></tbody></table></div></div>
+</article><article id="mi_sentiment">
+<div class="about"><h3>mi_sentiment</h3><p>Rates the mood of a text as a whole, and of up to 10 aspects you name.</p><p class="scene"><strong>Scenario.</strong> See what a reviewer liked and what they did not.</p></div>
+<div class="demo"><pre class="q"><code>SELECT c -&gt;&gt; 'name'      AS aspect,
+       c -&gt;&gt; 'sentiment' AS sentiment
+FROM   jsonb_array_elements(<b>mi_sentiment</b>(
+  'The camera is great, but the battery
+   is terrible.',
+  ARRAY['camera', 'battery'])
+  -&gt; 'categories') c;</code></pre><div class="r"><table><thead><tr><th>aspect</th><th>sentiment</th></tr></thead><tbody><tr><td>overall</td><td>mixed</td></tr><tr><td>camera</td><td>positive</td></tr><tr><td>battery</td><td>negative</td></tr></tbody></table></div></div>
+</article><article id="mi_redact">
+<div class="about"><h3>mi_redact</h3><p>Replaces personal data with a label, or lists where it is.</p><p class="scene"><strong>Scenario.</strong> Clean a message before it goes into a test database.</p><p class="note">It can miss names, addresses and other details, depending on the model. Check samples before you rely on it.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_redact</b>(
+  'Mail joe@example.com or call +1 555 123 4567.')
+  AS safe_text;</code></pre><div class="r"><table><thead><tr><th>safe_text</th></tr></thead><tbody><tr><td>Mail [EMAIL] or call [PHONE_NUMBER].</td></tr></tbody></table></div></div>
+</article></section><section id="write"><header><h2>Write and translate</h2><p>Create new text from what is in your tables.</p></header><article id="mi_complete">
+<div class="about"><h3>mi_complete</h3><p>Answers any prompt, with files or a fixed JSON structure if you like.</p><p class="scene"><strong>Scenario.</strong> Turn a loose note into a typed record.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_complete</b>('',
+  'Ann Lee, 34, lives in Oslo.',
+  response_format =&gt; '{"schema": {
+    "type": "object", "properties": {
+      "name": {"type": "string"},
+      "age":  {"type": "integer"},
+      "city": {"type": "string"}}}}') AS person;</code></pre><div class="r"><table><thead><tr><th>person</th></tr></thead><tbody><tr><td>{&quot;age&quot;: 34, &quot;city&quot;: &quot;Oslo&quot;, &quot;name&quot;: &quot;Ann Lee&quot;}</td></tr></tbody></table></div></div>
+</article><article id="mi_summarize">
+<div class="about"><h3>mi_summarize</h3><p>Shortens a text or document, in its own language.</p><p class="scene"><strong>Scenario.</strong> Put a short version of a long notice on the home page.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_summarize</b>('The library is closed from
+  4 to 18 March because the heating system is
+  being replaced. During this time, books can be
+  returned through the box at the side entrance.
+  The reading afternoons for children are
+  cancelled and start again on 20 March.')
+  AS summary;</code></pre><div class="r"><table><thead><tr><th>summary</th></tr></thead><tbody><tr><td>The library closes from 4 to 18 March due to a heating system replacement, allowing books to be returned via the side entrance box during this period. Reading afternoons for children are cancelled until 20 March.</td></tr></tbody></table></div></div>
+</article><article id="mi_translate">
+<div class="about"><h3>mi_translate</h3><p>Translates a text. Leave the source language empty to have it detected.</p><p class="scene"><strong>Scenario.</strong> Offer the same phrase in German and Spanish.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_translate</b>('Where is the nearest train
+         station?', 'en', 'de') AS de,
+       <b>mi_translate</b>('Where is the nearest train
+         station?', 'en', 'es') AS es;</code></pre><div class="r"><table><thead><tr><th>de</th><th>es</th></tr></thead><tbody><tr><td>Wo ist der nächste Bahnhof?</td><td>¿Dónde está la estación de tren más cercana?</td></tr></tbody></table></div></div>
+</article></section><section id="rows"><header><h2>Ask about many rows</h2><p>Aggregates that work like <code>sum()</code>, for text. Long data is processed in parts.</p></header><article id="mi_agg">
+<div class="about"><h3>mi_agg</h3><p>Answers one question across all rows of a group.</p><p class="scene"><strong>Scenario.</strong> Find out what goes wrong most often with a product.</p></div>
+<div class="demo"><pre class="q"><code>SELECT product,
+       <b>mi_agg</b>(review,
+         'Which part do customers complain about?')
+         AS complaint
+FROM   reviews
+WHERE  product = 'Kettle'
+GROUP  BY product;</code></pre><div class="r"><table><thead><tr><th>product</th><th>complaint</th></tr></thead><tbody><tr><td>Kettle</td><td>The lid</td></tr></tbody></table></div></div>
+</article><article id="mi_summarize_agg">
+<div class="about"><h3>mi_summarize_agg</h3><p>Summarises all rows of a group as one text.</p><p class="scene"><strong>Scenario.</strong> Show one summary above a list of reviews.</p></div>
+<div class="demo"><pre class="q"><code>SELECT product,
+       <b>mi_summarize_agg</b>(review) AS summary
+FROM   reviews
+WHERE  product = 'Kettle'
+GROUP  BY product;</code></pre><div class="r"><table><thead><tr><th>product</th><th>summary</th></tr></thead><tbody><tr><td>Kettle</td><td>The lid broke after a week, came off on day two, and is described as nice in color but feels cheap.</td></tr></tbody></table></div></div>
+</article></section><section id="vectors"><header><h2>Compare by meaning</h2><p>Embeddings turn text into numbers, so that similar meanings end up close together.</p></header><article id="mi_similarity">
+<div class="about"><h3>mi_similarity</h3><p>Says how close two texts or images are, from -1 to 1.</p><p class="scene"><strong>Scenario.</strong> Suggest the help page that fits a question, even if the wording differs.</p><p class="note">Use the score to rank, not as a percentage. The gaps are small here because this is a chat model. A dedicated embedding model usually separates texts better.</p></div>
+<div class="demo"><pre class="q"><code>SELECT question,
+       round(<b>mi_similarity</b>(question,
+         'I forgot my login')::numeric, 2) AS score
+FROM   faq
+ORDER  BY score DESC;</code></pre><div class="r"><table><thead><tr><th>question</th><th class=n>score</th></tr></thead><tbody><tr><td>How do I reset my password?</td><td class=n>0.79</td></tr><tr><td>Where can I download my invoice?</td><td class=n>0.77</td></tr><tr><td>How do I cancel my subscription?</td><td class=n>0.76</td></tr></tbody></table></div></div>
+</article><article id="mi_embed">
+<div class="about"><h3>mi_embed</h3><p>Returns the embedding of a text or image as <code>real[]</code>, which casts to a pgvector <code>vector</code>.</p><p class="scene"><strong>Scenario.</strong> Store vectors once, then search them with an index.</p></div>
+<div class="demo"><pre class="q"><code>SELECT array_length(
+         <b>mi_embed</b>('', 'PostgreSQL'), 1)
+         AS dimensions,
+       (<b>mi_embed</b>('', 'PostgreSQL'))[1:3]
+         AS first_three;</code></pre><div class="r"><table><thead><tr><th class=n>dimensions</th><th>first_three</th></tr></thead><tbody><tr><td class=n>1024</td><td>{-0.00918366,-0.023388725,0.080875285}</td></tr></tbody></table></div></div>
+</article><article id="mi_multi_embed">
+<div class="about"><h3>mi_multi_embed</h3><p>Returns one embedding for a text, image, recording or video, as JSON.</p><p class="scene"><strong>Scenario.</strong> Search a media library that mixes file types.</p><p class="note">Images need Gemini or a compatible server. Recordings and video need Gemini.</p></div>
+<div class="demo"><pre class="q"><code>SELECT jsonb_array_length(
+  <b>mi_multi_embed</b>('', 'A red bicycle')
+  #&gt; '{value,0,embedding}') AS dimensions;</code></pre><div class="r"><table><thead><tr><th class=n>dimensions</th></tr></thead><tbody><tr><td class=n>1024</td></tr></tbody></table></div></div>
+</article></section><section id="media"><header><h2>Read documents and recordings</h2><p>Files come from a directory on the server or from a <code>bytea</code> column.</p></header><article id="mi_parse_document">
+<div class="about"><h3>mi_parse_document</h3><p>Turns PDF files and images into plain text or Markdown.</p><p class="scene"><strong>Scenario.</strong> Read the text of a scanned invoice.</p><p class="note">Images work with any model that can see. PDF files need OpenAI, Claude or Gemini.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_parse_document</b>(
+  <b>to_file</b>('@docs', 'invoice.png'))
+  -&gt;&gt; 'content' AS text;</code></pre><div class="r"><table><thead><tr><th>text</th></tr></thead><tbody><tr><td>INVOICE 4711<br>Customer: Blue River Ltd<br>Total: 250 EUR</td></tr></tbody></table></div></div>
+</article><article id="mi_transcribe">
+<div class="about"><h3>mi_transcribe</h3><p>Turns speech into text, optionally by word or speaker.</p><p class="scene"><strong>Scenario.</strong> Make recorded support calls searchable.</p><p class="note">Needs OpenAI, Gemini or a compatible server. Not yet tried with a real model, so this shows only the format.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_transcribe</b>(
+  <b>to_file</b>('@calls', 'monday.mp3'),
+  '{"timestamp_granularity": "speaker"}');</code></pre><div class="r"><table><thead><tr><th>mi_transcribe (format only, invented content)</th></tr></thead><tbody><tr><td>{&quot;audio_duration&quot;: 4.2, &quot;segments&quot;: [{&quot;start&quot;: 0, &quot;end&quot;: 1.9, &quot;text&quot;: &quot;Hello, how can I help?&quot;, &quot;speaker_label&quot;: &quot;SPEAKER_00&quot;}, …]}</td></tr></tbody></table></div></div>
+</article></section><section id="helpers"><header><h2>Helpers</h2><p>Small functions that support the others.</p></header><article id="mi_count_tokens">
+<div class="about"><h3>mi_count_tokens</h3><p>Estimates the tokens a call will use. It sends nothing.</p><p class="scene"><strong>Scenario.</strong> Judge the cost before you run a query over a big table.</p></div>
+<div class="demo"><pre class="q"><code>SELECT sum(<b>mi_count_tokens</b>('mi_classify', body))
+         AS tokens
+FROM   tickets;</code></pre><div class="r"><table><thead><tr><th class=n>tokens</th></tr></thead><tbody><tr><td class=n>170</td></tr></tbody></table></div></div>
+</article><article id="to_file">
+<div class="about"><h3>to_file</h3><p>Refers to a file that you pass to another function. Also available as <code>mi_to_file</code>.</p><p class="scene"><strong>Scenario.</strong> Ask a question about a scanned invoice.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_complete</b>('',
+  'Which company is the customer?
+   Answer with the name only.',
+  <b>to_file</b>('@docs', 'invoice.png')) AS customer;</code></pre><div class="r"><table><thead><tr><th>customer</th></tr></thead><tbody><tr><td>Blue River Ltd</td></tr></tbody></table></div></div>
+</article><article id="prompt">
+<div class="about"><h3>prompt</h3><p>Fills values or files into a template. Also available as <code>mi_prompt</code>.</p><p class="scene"><strong>Scenario.</strong> Ask the same question about every row of a table.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_complete</b>('', <b>prompt</b>(
+  'Is {0} in {1}? Answer yes or no.',
+  'Oslo', 'Norway')) AS answer;</code></pre><div class="r"><table><thead><tr><th>answer</th></tr></thead><tbody><tr><td>Yes</td></tr></tbody></table></div></div>
+</article><article id="mi_grant_usage">
+<div class="about"><h3>mi_grant_usage</h3><p>Lets a role use the functions. At first, only the extension’s owner and superusers can.</p><p class="scene"><strong>Scenario.</strong> Open the functions to your analysts.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_grant_usage</b>('analyst');</code></pre></div>
+</article><article id="mi_revoke_usage">
+<div class="about"><h3>mi_revoke_usage</h3><p>Takes that permission away again.</p><p class="scene"><strong>Scenario.</strong> Close access when a project ends.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_revoke_usage</b>('analyst');</code></pre></div>
+</article><article id="mi_version">
+<div class="about"><h3>mi_version</h3><p>Shows the version of the installed library.</p><p class="scene"><strong>Scenario.</strong> Check that an update has arrived.</p></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_version</b>();</code></pre><div class="r"><table><thead><tr><th>mi_version</th></tr></thead><tbody><tr><td>1.1.0</td></tr></tbody></table></div></div>
+</article></section>
+<section id="providers"><header><h2>Works with the LLM you choose</h2>
+<p>Pick one for everything, or mix them in one query. If an LLM cannot do something, you get an SQL error that says what to change.</p></header>
+<div class="scroll"><table class="m"><thead><tr><th></th><th>OpenAI</th><th>Claude</th><th>Gemini</th><th>Ollama</th><th>llamafile</th></tr></thead><tbody><tr><th>Text functions</th><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td></tr><tr><th>Embeddings of text</th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td><td class="yes">yes</td><td class="some">if started for it</td></tr><tr><th>Embeddings of images</th><td class="no">no</td><td class="no">no</td><td class="some">some models</td><td class="no">no</td><td class="no">no</td></tr><tr><th>Transcription</th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td><td class="no">no</td><td class="some">if set up</td></tr><tr><th>Reading images</th><td class="some">some models</td><td class="yes">yes</td><td class="yes">yes</td><td class="some">some models</td><td class="some">some models</td></tr><tr><th>Reading PDF files</th><td class="some">some models</td><td class="yes">yes</td><td class="yes">yes</td><td class="no">no</td><td class="no">no</td></tr></tbody></table></div>
+<p>Any other server that speaks the OpenAI protocol works too, such as vLLM, LM Studio or OpenRouter. What it can do depends on the server. So far, only llamafile has been tried with a real model; the others are tested against a mock server. <a href="https://github.com/pmunaga/pg_mind/issues">Tell us how yours did.</a></p>
+<p>With a local model, your data stays on your machines. With a hosted one, each call sends data to that provider and may cost money.</p>
+</section>
+<section id="install"><header><h2>Install</h2>
+<p>You need PostgreSQL 14 to 18 with its development files, a C compiler, and libcurl 7.66 or later.</p></header>
+<ol class="steps">
+<li><h3>Build and install the extension</h3><pre class="q"><code>git clone https://github.com/pmunaga/pg_mind.git
+cd pg_mind
+make
+sudo make install</code></pre></li>
+<li><h3>Switch it on, as a superuser in your database</h3><pre class="q"><code>CREATE EXTENSION pg_mind;</code></pre></li>
+<li><h3>Choose an LLM and ask something</h3><pre class="q"><code>LOAD 'pg_mind';
+SET mi.provider = 'ollama';
+SET mi.model = 'llama3.2';
+SELECT <b>mi_complete</b>('', 'Name three uses of PostgreSQL.');</code></pre></li>
+</ol>
+<p>The README has <a href="https://github.com/pmunaga/pg_mind#settings-for-each-llm">settings for each LLM</a>, and a mock LLM to try things without one. The <a href="https://github.com/pmunaga/pg_mind/blob/main/docs/MANUAL.md">manual</a> covers every option.</p>
+</section>
+<section id="versions"><header><h2>Version history</h2></header>
+<ol class="versions" reversed>
+<li><div><h3><a href="https://github.com/pmunaga/pg_mind/releases/tag/v1.1.0">1.1.0</a></h3><time datetime="2026-12-17">17 December 2026</time></div>
+<div><p>Clear errors when an LLM cannot do what you ask.</p>
+<ul><li>Anything the provider, server or model does not support now stops with an SQL error (<code>0A000</code>) and a hint. Before, it usually gave <code>NULL</code> and a warning.</li>
+<li>Requests that are known not to work are no longer sent.</li>
+<li>The manual shows what works with which provider, and how to start a llamafile for embeddings.</li></ul>
+<p>To update, install the new version, run <code>ALTER EXTENSION pg_mind UPDATE;</code> and open a new session.</p></div></li>
+<li><div><h3><a href="https://github.com/pmunaga/pg_mind/releases/tag/v1.0.0">1.0.0</a></h3><time datetime="2026-12-16">16 December 2026</time></div>
+<div><p>First release.</p>
+<ul><li>15 AI functions, plus helpers.</li>
+<li>OpenAI, Claude, Gemini, Ollama, llamafile and servers that speak the OpenAI protocol.</li>
+<li>Configuration through PostgreSQL settings, with masked API keys.</li></ul></div></li>
+</ol>
+<p>The <a href="https://github.com/pmunaga/pg_mind/blob/main/CHANGELOG.md">changelog</a> has all the details.</p>
+</section>
+</main>
+<footer><div class="wrap"><p><a href="https://github.com/pmunaga/pg_mind">Source</a><a href="https://github.com/pmunaga/pg_mind/issues">Report a problem</a><a href="https://github.com/pmunaga/pg_mind/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/pmunaga/pg_mind/blob/main/LICENSE">PostgreSQL License</a></p>
+<p>Product and company names are trademarks of their owners and are used only to say what pg_mind works with. This project is not affiliated with or endorsed by any of them.</p></div></footer>
+</body>
+</html>
