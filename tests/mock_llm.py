@@ -8,6 +8,7 @@ deterministic. Text sent to the model can carry a directive:
     <<STATUS code>>      fail with this HTTP status; a message may follow the code
     <<FLAKY n code>>     fail n times with this status, then answer normally
     <<RAW text>>         send this as the whole response body
+    <<PAGE code>>        fail with this HTTP status and an HTML page, as a proxy would
     <<HANG seconds>>     answer late
     <<TRUNCATE text>>    answer, but report that the token limit was hit
     <<REFUSE reason>>    decline
@@ -158,6 +159,10 @@ class Handler(BaseHTTPRequestHandler):
             if seen < int(n):
                 self.send(int(code), {"error": "try again"})
                 return True
+        page = directive(text, "PAGE")
+        if page:
+            self.send(int(page), "<html><body><h1>Not Found</h1></body></html>")
+            return True
         raw = directive(text, "RAW")
         if raw is not None:
             self.send(200, raw)

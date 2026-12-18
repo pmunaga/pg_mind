@@ -294,6 +294,7 @@ mi_http_post(MiProvider provider, const char *path, const char *body, List *form
 		curl_off_t	retry_after = 0;
 		ListCell   *lc;
 		char	   *text = NULL;
+		char	   *detail = NULL;
 		long		wait;
 
 		CHECK_FOR_INTERRUPTS();
@@ -384,12 +385,19 @@ mi_http_post(MiProvider provider, const char *path, const char *body, List *form
 		if (rc == CURLE_OK && status >= 200 && status < 300)
 			return to_server_encoding(text, buf.len);
 
+		/*
+		 * Build the provider's message before ereport() starts: reading it
+		 * may catch and flush an error of its own (a body that is not JSON
+		 * or not UTF-8), which would also discard a report in progress.
+		 */
+		if (rc == CURLE_OK)
+			detail = error_message(to_server_encoding(text, buf.len));
+
 		if (rc == CURLE_OK && unsupported(status, text))
 			ereport(ERROR,
 					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
 					 errmsg("%s does not support this request (HTTP %ld): %s",
-							name, status,
-							error_message(to_server_encoding(text, buf.len))),
+							name, status, detail),
 					 errhint(contains(text, "--embeddings") || contains(text, "pooling type") ?
 							 "Start the server with --embeddings and a pooling type, for example --pooling mean." :
 							 "Choose another model, or a model of another provider.")));
@@ -409,7 +417,7 @@ mi_http_post(MiProvider provider, const char *path, const char *body, List *form
 			ereport(ERROR,
 					(errcode(ERRCODE_MI_HTTP),
 					 errmsg("%s returned HTTP %ld: %s", name, status,
-							error_message(to_server_encoding(text, buf.len)))));
+							detail ? detail : "no response")));
 		}
 
 		wait = (long) mi_retry_backoff_ms << Min(attempt, 10);

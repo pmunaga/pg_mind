@@ -44,6 +44,8 @@ SELECT t.raises('FR-025 body is not UTF-8', $$SELECT mi_complete('m', '<<BADUTF8
 SELECT t.raises('FR-025 refusal', $$SELECT mi_complete('m', '<<REFUSE no>>')$$, 'MI005', 'openai declined the request: no');
 SELECT t.raises('FR-025 empty input', $$SELECT mi_complete('m', E' \n ')$$, 'MI007', 'the input is empty');
 SELECT t.raises('FR-027 redirect is not followed', $$SELECT mi_complete('m', '<<REDIRECT>>')$$, 'MI003', 'openai returned HTTP 302%');
+SELECT t.raises('FR-025 error page that is not JSON', $$SELECT mi_complete('m', '<<PAGE 404>>')$$, 'MI003', 'openai returned HTTP 404: <html><body><h1>Not Found</h1></body></html>');
+SELECT t.raises('FR-025 error page for an unsupported request', $$SELECT mi_complete('m', '<<PAGE 501>>')$$, '0A000', 'openai does not support this request (HTTP 501): <html>%');
 SET mi.openai_api_key = 'sk-bad-key-9999';
 SELECT t.raises('FR-025 rejected key', $$SELECT mi_complete('m', 'hi')$$, 'MI003', 'openai returned HTTP 401: invalid API key');
 RESET mi.openai_api_key;
