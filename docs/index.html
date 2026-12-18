@@ -169,7 +169,7 @@ FROM   tickets;</code></pre><div class="r"><table><thead><tr><th class=n>tokens<
 <div class="demo"><pre class="q"><code>SELECT <b>mi_revoke_usage</b>('analyst');</code></pre></div>
 </article><article id="mi_version">
 <div class="about"><h3>mi_version</h3><p>Shows the version of the installed library.</p><p class="scene"><strong>Scenario.</strong> Check that an update has arrived.</p></div>
-<div class="demo"><pre class="q"><code>SELECT <b>mi_version</b>();</code></pre><div class="r"><table><thead><tr><th>mi_version</th></tr></thead><tbody><tr><td>1.1.0</td></tr></tbody></table></div></div>
+<div class="demo"><pre class="q"><code>SELECT <b>mi_version</b>();</code></pre><div class="r"><table><thead><tr><th>mi_version</th></tr></thead><tbody><tr><td>1.1.1</td></tr></tbody></table></div></div>
 </article></section>
 <section id="providers"><header><h2>Works with the LLM you choose</h2>
 <p>Pick one for everything, or mix them in one query. If an LLM cannot do something, you get an SQL error that says what to change.</p></header>
@@ -199,6 +199,12 @@ SELECT <b>mi_complete</b>('', 'Name three uses of PostgreSQL.');</code></pre></l
 </section>
 <section id="versions"><header><h2>Version history</h2></header>
 <ol class="versions" reversed>
+<li><div><h3><a href="https://github.com/pmunaga/pg_mind/releases/tag/v1.1.1">1.1.1</a></h3><time datetime="2026-12-18">18 December 2026</time></div>
+<div><p>A bug fix, a Docker image and PGXN.</p>
+<ul><li>When a provider or proxy answered an error with an HTML page instead of JSON, you got the internal error “errstart was not called”. Now you get the HTTP status and the page’s text.</li>
+<li>A <code>Dockerfile</code> for PostgreSQL 14 to 18, with pg_mind switched on.</li>
+<li>pg_mind is on <a href="https://pgxn.org/dist/pg_mind/">PGXN</a>: <code>pgxn install pg_mind</code>.</li></ul>
+<p>To update, install the new version, run <code>ALTER EXTENSION pg_mind UPDATE;</code> and open a new session.</p></div></li>
 <li><div><h3><a href="https://github.com/pmunaga/pg_mind/releases/tag/v1.1.0">1.1.0</a></h3><time datetime="2026-12-17">17 December 2026</time></div>
 <div><p>Clear errors when an LLM cannot do what you ask.</p>
 <ul><li>Anything the provider, server or model does not support now stops with an SQL error (<code>0A000</code>) and a hint. Before, it usually gave <code>NULL</code> and a warning.</li>

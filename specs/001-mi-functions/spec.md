@@ -1,6 +1,6 @@
 # Feature specification: MI functions
 
-Status: implemented in 1.1.0. FR-028 is new in that version.
+Status: implemented in 1.1.1. FR-028 is new in 1.1.0.
 
 ## Goal
 

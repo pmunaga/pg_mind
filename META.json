@@ -2,7 +2,7 @@
    "name": "pg_mind",
    "abstract": "AI functions for SQL, using local or hosted LLMs",
    "description": "Classify, filter, extract, translate, redact, summarise and embed data with Ollama, llamafile, OpenAI, Claude, Gemini or any OpenAI-compatible server.",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "maintainer": "pg_mind contributors <https://github.com/pmunaga/pg_mind>",
    "license": "postgresql",
    "provides": {
@@ -10,7 +10,7 @@
          "abstract": "AI functions for SQL: classify, filter, extract, summarise and embed",
          "file": "sql/pg_mind--1.0.0.sql",
          "docfile": "docs/MANUAL.md",
-         "version": "1.1.0"
+         "version": "1.1.1"
       }
    },
    "prereqs": {

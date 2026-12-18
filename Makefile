@@ -9,7 +9,8 @@ MODULE_big  = pg_mind
 OBJS        = src/util.o src/guc.o src/json.o src/http.o src/provider.o \
               src/file.o src/prompt.o src/functions.o src/media.o src/agg.o \
               src/tokens.o
-DATA        = sql/pg_mind--1.0.0.sql sql/pg_mind--1.0.0--1.1.0.sql
+DATA        = sql/pg_mind--1.0.0.sql sql/pg_mind--1.0.0--1.1.0.sql \
+              sql/pg_mind--1.1.0--1.1.1.sql
 
 REGRESS      = setup config providers errors files complete classify filter \
                sentiment summarize translate redact extract embed media agg \

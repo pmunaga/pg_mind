@@ -18,7 +18,7 @@
 #include "varatt.h"
 #endif
 
-#define PG_MIND_VERSION "1.1.0"
+#define PG_MIND_VERSION "1.1.1"
 
 /*
  * ---- SQLSTATEs. All but MI001 are row-level and can be turned into NULL.

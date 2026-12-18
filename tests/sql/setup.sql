@@ -7,6 +7,11 @@ CREATE EXTENSION pg_mind VERSION '1.0.0';
 ALTER EXTENSION pg_mind UPDATE;
 SELECT extversion FROM pg_extension WHERE extname = 'pg_mind';
 DROP EXTENSION pg_mind;
+-- and so can one of 1.1.0
+CREATE EXTENSION pg_mind VERSION '1.1.0';
+ALTER EXTENSION pg_mind UPDATE;
+SELECT extversion FROM pg_extension WHERE extname = 'pg_mind';
+DROP EXTENSION pg_mind;
 CREATE EXTENSION pg_mind;
 CREATE SCHEMA t;
 -- is: equality, treating NULLs as equal
@@ -36,5 +41,5 @@ CREATE FUNCTION t.count() RETURNS bigint LANGUAGE sql VOLATILE AS $$
     SELECT (SELECT count(*) FROM t.requests()) - current_setting('mitest.mark')::bigint $$;
 CREATE FUNCTION t.last() RETURNS jsonb LANGUAGE sql VOLATILE AS $$
     SELECT r FROM t.requests() WITH ORDINALITY q(r, n) ORDER BY n DESC LIMIT 1 $$;
-SELECT t.is('version', mi_version(), '1.1.0');
+SELECT t.is('version', mi_version(), '1.1.1');
 SELECT t.is('version matches the control file', mi_version(), (SELECT extversion FROM pg_extension WHERE extname = 'pg_mind'));
