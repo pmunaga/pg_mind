@@ -180,7 +180,10 @@ FROM   tickets;</code></pre><div class="r"><table><thead><tr><th class=n>tokens<
 <section id="install"><header><h2>Install</h2>
 <p>You need PostgreSQL 14 to 18 with its development files, a C compiler, and libcurl 7.66 or later.</p></header>
 <ol class="steps">
-<li><h3>Build and install the extension</h3><pre class="q"><code>git clone https://github.com/pmunaga/pg_mind.git
+<li><h3>Install the extension from <a href="https://pgxn.org/dist/pg_mind/">PGXN</a></h3><pre class="q"><code>pip install pgxnclient
+pgxn install --sudo pg_mind</code></pre>
+<p class="alt">With Homebrew, leave out <code>--sudo</code>.</p>
+<p class="alt">Or build it from source:</p><pre class="q"><code>git clone https://github.com/pmunaga/pg_mind.git
 cd pg_mind
 make
 sudo make install</code></pre></li>

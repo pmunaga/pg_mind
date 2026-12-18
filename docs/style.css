@@ -71,6 +71,7 @@ mark{background:var(--sun);color:#0a2148;font:700 .9em var(--mono);padding:1px 5
 .steps{padding:0;list-style:none;counter-reset:s;max-width:760px}
 .steps li{counter-increment:s;padding-top:22px}
 .steps h3{font-size:19px;margin-bottom:12px}
+.steps .alt{margin:14px 0 10px;color:var(--soft)}
 .steps h3:before{content:counter(s) ". "}
 
 .versions{list-style:none;padding:0;margin-top:20px}

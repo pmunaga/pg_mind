@@ -1,5 +1,7 @@
 # pg_mind: AI functions for PostgreSQL
 
+[![PGXN version](https://badge.fury.io/pg/pg_mind.svg)](https://pgxn.org/dist/pg_mind/)
+
 **Give your Postgres a mind: AI in plain SQL, with local or cloud models.**
 
 Classify, filter, extract, translate, redact, summarise and embed data with an LLM,
@@ -57,7 +59,16 @@ sudo apt install build-essential postgresql-server-dev-17 libcurl4-openssl-dev
 brew install postgresql@17
 ```
 
-Build from the source directory. If `pg_config` is not on your `PATH`, or belongs to
+Then install pg_mind from [PGXN](https://pgxn.org/dist/pg_mind/) with the
+[PGXN client](https://pgxn.github.io/pgxnclient/). It builds the extension for you.
+If installing needs root, as with most Linux packages, add `--sudo`:
+
+```bash
+pip install pgxnclient
+pgxn install --sudo pg_mind
+```
+
+Or build from the source directory. If `pg_config` is not on your `PATH`, or belongs to
 another version, add `PG_CONFIG=/path/to/pg_config` to both commands.
 
 ```bash
