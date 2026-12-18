@@ -3,18 +3,58 @@
    "abstract": "AI functions for SQL, using local or hosted LLMs",
    "description": "Classify, filter, extract, translate, redact, summarise and embed data with Ollama, llamafile, OpenAI, Claude, Gemini or any OpenAI-compatible server.",
    "version": "1.1.0",
-   "maintainer": "pg_mind contributors",
+   "maintainer": "pg_mind contributors <https://github.com/pmunaga/pg_mind>",
    "license": "postgresql",
    "provides": {
       "pg_mind": {
-         "abstract": "AI functions for SQL",
+         "abstract": "AI functions for SQL: classify, filter, extract, summarise and embed",
          "file": "sql/pg_mind--1.0.0.sql",
          "docfile": "docs/MANUAL.md",
          "version": "1.1.0"
       }
    },
-   "prereqs": { "runtime": { "requires": { "PostgreSQL": "14.0.0" } } },
+   "prereqs": {
+      "runtime": {
+         "requires": {
+            "PostgreSQL": "14.0.0"
+         }
+      }
+   },
+   "resources": {
+      "homepage": "https://pmunaga.github.io/pg_mind/",
+      "bugtracker": {
+         "web": "https://github.com/pmunaga/pg_mind/issues"
+      },
+      "repository": {
+         "url": "https://github.com/pmunaga/pg_mind.git",
+         "web": "https://github.com/pmunaga/pg_mind",
+         "type": "git"
+      }
+   },
+   "no_index": {
+      "directory": [
+         "tests",
+         "specs",
+         "scripts",
+         "promo"
+      ]
+   },
+   "release_status": "stable",
    "generated_by": "pg_mind contributors",
-   "meta-spec": { "version": "1.0.0", "url": "https://pgxn.org/meta/spec.txt" },
-   "tags": ["ai", "llm", "embeddings", "ollama", "openai", "claude", "gemini"]
+   "meta-spec": {
+      "version": "1.0.0",
+      "url": "https://pgxn.org/meta/spec.txt"
+   },
+   "tags": [
+      "ai",
+      "llm",
+      "embeddings",
+      "classification",
+      "summarization",
+      "translation",
+      "ollama",
+      "openai",
+      "claude",
+      "gemini"
+   ]
 }
