@@ -183,8 +183,8 @@ FROM   tickets;</code></pre><div class="r"><table><thead><tr><th class=n>tokens<
 <li><h3>Install the extension from <a href="https://pgxn.org/dist/pg_mind/">PGXN</a></h3><pre class="q"><code>pip install pgxnclient
 pgxn install --sudo pg_mind</code></pre>
 <p class="alt">With Homebrew, leave out <code>--sudo</code>.</p>
-<p class="alt">Or run PostgreSQL with pg_mind in Docker:</p><pre class="q"><code>docker build -t pg_mind https://github.com/pmunaga/pg_mind.git
-docker run -d -p 5433:5432 -e POSTGRES_PASSWORD=change-me pg_mind</code></pre>
+<p class="alt">Or run PostgreSQL with pg_mind in Docker:</p><pre class="q"><code>docker run -d -p 5433:5432 -e POSTGRES_PASSWORD=change-me \
+  ghcr.io/pmunaga/pg_mind</code></pre>
 <p class="alt">Or build it from source:</p><pre class="q"><code>git clone https://github.com/pmunaga/pg_mind.git
 cd pg_mind
 make

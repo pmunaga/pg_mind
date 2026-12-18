@@ -13,6 +13,7 @@ Thank you for helping. For anything larger than a small fix, please open an issu
    without warnings on PostgreSQL 14 to 18.
 4. **Document** user-visible changes in `docs/MANUAL.md` and `CHANGELOG.md`. For a release or a new
    function, also update the website, `docs/index.html`. Show only results you really got.
+   Pushing a tag `vX.Y.Z` publishes the Docker image; check that the workflow "Docker image" passed.
 
 Run both checks before you open a pull request:
 
