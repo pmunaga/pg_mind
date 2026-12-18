@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **Added:** a `Dockerfile` for PostgreSQL 14 to 18 with pg_mind switched on.
+- **Fixed:** when a provider or proxy answered an error with something other than JSON, such as
+  an HTML page, the result was the internal error "errstart was not called" instead of the HTTP
+  status and the page's text.
+- pg_mind is on [PGXN](https://pgxn.org/dist/pg_mind/): `pgxn install pg_mind`.
+
 ## 1.1.0 – 2026-12-17
 
 - **Changed:** what the chosen provider, server or model does not support now always raises

@@ -1,0 +1,8 @@
+*
+!Makefile
+!pg_mind.control
+!src/
+!sql/
+!docker/
+src/*.o
+src/*.bc

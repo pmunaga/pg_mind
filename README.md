@@ -82,6 +82,34 @@ With Homebrew, leave out `sudo`. Then, as a superuser in your database:
 CREATE EXTENSION pg_mind;
 ```
 
+### With Docker
+
+The `Dockerfile` adds pg_mind to the official [`postgres`](https://hub.docker.com/_/postgres)
+image, which takes the same settings, such as `POSTGRES_PASSWORD`. pg_mind is already switched
+on in the main database and in every database you create later. Build the image straight from
+GitHub, without cloning:
+
+```bash
+docker build -t pg_mind https://github.com/pmunaga/pg_mind.git
+```
+
+PostgreSQL 17 is the default. For another version from 14 to 18, add
+`--build-arg PG_MAJOR=16`, for example. Then start a container. This one uses a llamafile that
+runs on your own computer, which a container reaches as `host.docker.internal`:
+
+```bash
+docker run -d --name pg_mind -p 5433:5432 -e POSTGRES_PASSWORD=change-me pg_mind \
+  -c mi.provider=llamafile -c mi.llamafile_base_url=http://host.docker.internal:8080/v1
+```
+
+```bash
+docker exec -it pg_mind psql -U postgres -c "SELECT mi_complete('', 'Say hello');"
+```
+
+For a hosted LLM, pass its key as an environment variable, for example
+`-e OPENAI_API_KEY=...` with `-c mi.provider=openai`. On Linux, add
+`--add-host=host.docker.internal:host-gateway` to reach your own computer.
+
 ## Quick start
 
 ### With a local model
